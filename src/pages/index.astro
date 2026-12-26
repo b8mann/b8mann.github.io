@@ -32,26 +32,6 @@ const projects = await getProjects();
       </div>
     </section>
 
-    {projects.map(({ id, data }) => (
-      <section class={`sign sign-${data.sign}`} id={id} data-sign>
-        <div class:list={['split', { solo: !data.demo, pair: data.demo === 'map' }]}>
-          <div>
-            <h2 class="headline">{data.headline}</h2>
-            <p class="lede">{data.glance}</p>
-            <p class="stack"><b>Built with</b> {data.stack.join(', ')}</p>
-            <p class="actions">
-              <a class="btn solid" href={`/projects/${id}/`}>How {data.name} works</a>
-              {data.live && <a class="btn" href={data.live} {...away}><Icon name="arrow-square-out" />Open the app<span class="sr"> (opens in a new tab)</span></a>}
-            </p>
-            {data.liveNote && <p class="live-note">{data.liveNote}</p>}
-          </div>
-          {data.demo === 'gesture' && <GestureDemo />}
-          {data.demo === 'solver' && <SolverDemo />}
-        </div>
-        {data.demo === 'map' && <div class="wide"><MapDemo /></div>}
-      </section>
-    ))}
-
     <section class="sign sign-plain map" id="experience" data-sign>
       <div class="split career">
         <div class="aside">
@@ -82,6 +62,26 @@ const projects = await getProjects();
         </ol>
       </div>
     </section>
+    {projects.map(({ id, data }) => (
+      <section class={`sign sign-${data.sign}`} id={id} data-sign>
+        <div class:list={['split', { solo: !data.demo, pair: data.demo === 'map' }]}>
+          <div>
+            <h2 class="headline">{data.headline}</h2>
+            <p class="lede">{data.glance}</p>
+            <p class="stack"><b>Built with</b> {data.stack.join(', ')}</p>
+            <p class="actions">
+              <a class="btn solid" href={`/projects/${id}/`}>How {data.name} works</a>
+              {data.live && <a class="btn" href={data.live} {...away}><Icon name="arrow-square-out" />Open the app<span class="sr"> (opens in a new tab)</span></a>}
+            </p>
+            {data.liveNote && <p class="live-note">{data.liveNote}</p>}
+          </div>
+          {data.demo === 'gesture' && <GestureDemo />}
+          {data.demo === 'solver' && <SolverDemo />}
+        </div>
+        {data.demo === 'map' && <div class="wide"><MapDemo /></div>}
+      </section>
+    ))}
+
     <About />
   </main>
   <Contact />
