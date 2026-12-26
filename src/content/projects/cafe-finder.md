@@ -4,6 +4,7 @@ order: 2
 sign: orange
 icon: coffee
 headline: Forty saved cafes and no idea where to eat?
+teaser: "Paste in your list of places to try and get a map of them. Pick a time to see what is open, nearest first."
 summary: "Cafe Finder turns the messy list in your notes or chats into a map, and finds the closest place that is open."
 status: Working app
 stack: [JavaScript modules, MapLibre GL, Firebase, Cloudflare Pages]

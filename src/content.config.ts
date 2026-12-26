@@ -11,6 +11,7 @@ const projects = defineCollection({
     sign: z.enum(['cobalt', 'orange', 'teal', 'pink']),
     icon: z.string(), // a Phosphor icon name, such as coffee
     headline: z.string(), // the everyday problem, as a question
+    teaser: z.string(), // a sentence or two for the first screen
     summary: z.string(),
     status: z.string(),
     stack: z.array(z.string()),

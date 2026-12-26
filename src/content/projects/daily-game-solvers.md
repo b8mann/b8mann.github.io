@@ -4,6 +4,7 @@ order: 3
 sign: teal
 icon: puzzle-piece
 headline: Hooked on daily puzzles?
+teaser: "Solvers for five daily games, including Clues by Sam and Wordle. They explain each move, not just the answer."
 summary: "So am I. Daily Game Solvers grew out of the games I play every day: I started writing code to solve them, and kept adding more. It now covers five, and shows the reason for every move. Claude built the interface."
 status: Prototype. Live to try.
 stack: [JavaScript modules, Web Workers, Python for the first versions, GitHub Pages]

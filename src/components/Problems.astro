@@ -9,7 +9,7 @@ const { projects } = Astro.props;
   {projects.map(({ id, data }) => (
     <li><a class={`sign-${data.sign}`} href={`#${id}`}>
       <Icon name={data.icon} />
-      <span><strong class="display">{data.headline}</strong><span>{data.name}</span></span>
+      <span><strong class="display">{data.headline}</strong><b>{data.name}</b><span class="teaser">{data.teaser}</span></span>
     </a></li>
   ))}
 </ul>
@@ -18,6 +18,8 @@ const { projects } = Astro.props;
   a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.4rem; align-items: center; padding: 1.4rem 1.6rem; border-radius: 1.1rem; background: var(--field); color: var(--on); text-decoration: none; }
   a > :global(.icon) { font-size: 4rem; line-height: 0; }
   strong { display: block; margin-bottom: 0.35rem; font-size: clamp(1.9rem, 3vw, 2.7rem); }
+  b { font-weight: 700; }
+  .teaser { display: block; margin-top: 0.2rem; font-size: 1.0625rem; line-height: 1.35; }
   a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
   @media (max-width: 30rem) { a { gap: 1rem; padding: 1.1rem; } a > :global(.icon) { font-size: 3.2rem; } }
 </style>

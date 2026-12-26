@@ -21,6 +21,7 @@ Add a Markdown file to `src/content/projects/`. The panel at the top of the home
 | `sign` | `cobalt`, `orange`, `teal` or `pink` |
 | `icon` | Any [Phosphor](https://phosphoricons.com) icon name |
 | `headline` | The everyday problem it solves, as a short question |
+| `teaser` | One or two plain sentences for the panel on the first screen |
 | `summary` | The answer: what the project does about it |
 | `glance` | The technical summary on the home page: `what` it is and its `method`, one or two short lines each |
 | `stack` | Tools it is built with, also shown in that summary |
