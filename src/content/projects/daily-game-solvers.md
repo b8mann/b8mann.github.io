@@ -30,15 +30,17 @@ It started as separate Python scripts. Daily Game Solvers puts everything in one
 
 ## Clues by Sam: proof, not guesswork
 
-Twenty suspects sit in a grid. Each is innocent or a criminal, and every open card gives a true clue. That makes 1,048,576 possible boards, which is small for a computer, so the solver checks them all.
+Twenty suspects sit in a grid. Each is innocent or a criminal, and every open card gives a true clue. The solver works like a careful detective: it marks a suspect only when the opposite is impossible.
 
-1. A parser turns each clue's sentence into a set of suspects, a count and a comparison.
-2. Every board that breaks the clue is crossed out.
-3. When all the boards left agree about a suspect, that suspect is proved. Their card opens and gives the next clue.
+1. **Read the clue.** A parser turns the sentence into a set of suspects, a count and a comparison. Those become statements in propositional logic, where at least one part of each has to be true.
+2. **Suppose the opposite.** To prove someone innocent, assume they are a criminal and follow what each clue then forces.
+3. **Reach a contradiction.** When a clue is left with no way to be true, the assumption was wrong and the verdict is proved. That card opens and gives the next clue.
 
-To explain a verdict, the solver assumes the opposite and shows that no board survives. Then it drops clues one at a time and keeps only those the proof needs. That is why some verdicts rest on one clue and others on four.
+If nothing more is forced, the proof takes one suspect and shows that both answers fail. This search is called DPLL. If no contradiction turns up, the card stays closed.
 
-Each board is stored as a 20-bit number, so counting the criminals in a row or among someone's neighbours takes a few bit operations.
+Each proof is then trimmed. The solver drops clues one at a time and keeps only those the proof needs, so some verdicts rest on one clue and others on several.
+
+An earlier version checked all 1,048,576 possible boards instead. That check now lives in the tests, where it confirms that the logic reaches the same verdicts.
 
 ## Two ways to play Wordle
 
@@ -72,6 +74,6 @@ The puzzles on the site are generated, not copied from the real games. The Clues
 
 ## Under the hood
 
-There is no framework and no build step. The solvers never touch the page, so the tests run them directly. 17 tests cover them, including one that checks the look-ahead search against a plain search of every guess.
+There is no framework and no build step. The solvers never touch the page, so the tests run them directly. 21 tests cover them, including one that checks the look-ahead search against a plain search of every guess.
 
 The demo on this page runs the project's own Clues generator and solver, and both Wordle solvers. This project is not affiliated with the makers of the games.

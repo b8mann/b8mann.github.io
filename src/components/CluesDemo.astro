@@ -47,10 +47,13 @@ const board = makeBoard(FIRST);
   .step { margin-left: auto; font-variant-numeric: tabular-nums; }
   .buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .buttons .btn { padding-inline: 1.1rem; }
-  .status { min-height: 14.5rem; }
+  .status { min-height: 16rem; }
   .status :global(.title) { font-size: 1.5rem; font-weight: 700; }
-  .status :global(blockquote) { margin: 0.5rem 0; line-height: 1.35; }
-  .status :global(.count) { margin-top: 0.5rem; font-weight: 600; }
+  .status :global(blockquote) { margin: 0.35rem 0; line-height: 1.35; }
+  .status :global(ol) { margin-top: 0.7rem; padding-left: 0.9rem; border-left: 4px solid var(--yellow); line-height: 1.5; }
+  .status :global(li) { margin-left: calc(var(--depth, 0) * 1.25rem); }
+  .status :global(li:last-child) { font-weight: 700; }
+  .status :global(.note) { margin-top: 0.6rem; }
   @media (max-width: 30rem) {
     .cards { grid-template-columns: 0.7rem repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
     .buttons { gap: 0.4rem; }
@@ -59,6 +62,6 @@ const board = makeBoard(FIRST);
     .card b { font-size: 1rem; }
     .card small { font-size: 0.8rem; }
     .mark { right: 0.25rem; top: 0.25rem; font-size: 1rem; }
-    .status { min-height: 18.5rem; }
+    .status { min-height: 19.5rem; }
   }
 </style>

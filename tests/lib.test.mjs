@@ -141,7 +141,12 @@ test('clues demo: the first board is settled without a guess, and every step can
   const { makeBoard, FIRST } = await import('../src/lib/solver-demo/clues-board.js');
   const { viewAt } = await import('../src/lib/solver-demo/clues-demo.js');
   const board = makeBoard(FIRST);
-  for (let k = 1; k <= board.steps.length; k++) assert.ok(viewAt(board, k).quotes.every((q) => q.text));
+  for (let k = 1; k <= board.steps.length; k++) {
+    const v = viewAt(board, k), text = v.lines.map((l) => l.text).join(' ');
+    assert.ok(v.quotes.length && v.quotes.every((q) => q.text));
+    assert.doesNotMatch(text, /undefined/);
+    if (v.target !== null) assert.match(text, /^Suppose .* could not (all )?be true\. .*So \w+ is (innocent|a criminal)\.$/);
+  }
   const end = viewAt(board, board.steps.length);
   assert.equal(end.known.size, 20);
   for (const [p, label] of end.known) assert.equal(label, board.labels[p]);
