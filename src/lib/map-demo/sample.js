@@ -40,7 +40,8 @@ dinner
 - Salt Union (too loud) 5/10
 - Tin Roof Noodles
 
-dessert: Cloud Nine Gelato`,
+dessert
+- Cloud Nine Gelato`,
   notes: `Cafés
 [ ] Slow Drip – flat white, laptop friendly
 [v] Second Breakfast (sourdough) 9/10
