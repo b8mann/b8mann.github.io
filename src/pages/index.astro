@@ -1,4 +1,5 @@
 ---
+import '../lib/turns/turns.css';
 import Base from '../layouts/Base.astro';
 import Problems from '../components/Problems.astro';
 import GestureDemo from '../components/GestureDemo.astro';
@@ -63,7 +64,7 @@ const projects = await getProjects();
       </div>
     </section>
     {projects.map(({ id, data }) => (
-      <section class={`sign sign-${data.sign}`} id={id} data-sign>
+      <section class:list={['sign', `sign-${data.sign}`, { words: data.demo === 'solver' }]} id={id} data-sign>
         <div class:list={['split', { solo: !data.demo, pair: data.demo === 'map' }]}>
           <div>
             <h2 class="headline">{data.headline}</h2>
@@ -88,6 +89,8 @@ const projects = await getProjects();
 </Base>
 <script>
   // Right and left arrows, a sideways swipe or a webcam gesture move between signs.
+  import { startTurns } from '../lib/turns/turns.js';
+  startTurns();
   const signs = [...document.querySelectorAll<HTMLElement>('[data-sign]')];
   const current = () => {
     const line = innerHeight * 0.4;

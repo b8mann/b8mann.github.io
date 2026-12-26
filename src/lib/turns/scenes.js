@@ -1,0 +1,246 @@
+import { clamp, mix, mixColour, part, random, growCrossword, smooth, span } from './ease.js';
+import contours from './contours.json';
+
+// Each scene covers the screen by the time p reaches 1, ending on exactly what the next sign's background shows.
+const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+const add = (el, name, tag = 'div') => { const c = document.createElement(tag); c.className = name; el.append(c); return c; };
+const photo = (src) => { const i = new Image(); i.src = src; return i; };
+const ready = (img) => img.complete && img.naturalWidth > 0;
+
+/** The background of a sign, in the place it has on screen. */
+function ground(el, sign, height, top = 0) {
+  const g = add(el, 'ground'), s = getComputedStyle(sign);
+  for (const k of ['backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundSize', 'backgroundRepeat']) g.style[k] = s[k];
+  g.style.height = `${height}px`;
+  g.style.top = `${top}px`;
+  return g;
+}
+function canvas(el, W, H) {
+  const c = add(el, 'ink', 'canvas'), scale = Math.min(devicePixelRatio || 1, 1.5);
+  c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+  const g = c.getContext('2d');
+  g.scale(scale, scale);
+  return g;
+}
+
+/** Opening to Experience: a folded walking map comes up and opens out to fill the screen. */
+function map(el, { W, H }) {
+  const cols = W < 700 ? 2 : 4, pw = W / cols, ph = H / 2, tile = 60 * rem();
+  const dim = add(el, 'dim'), sheet = add(el, 'sheet');
+  const parts = Array.from({ length: cols }, (_, c) => {
+    const col = add(sheet, 'col');
+    return { col, faces: [0, 1].map((r) => ['face', 'face back'].map((name) => {
+      const f = add(col, name);
+      // Half a pixel over, so no line of the page shows through a flat fold.
+      f.style.cssText = `width:${pw + 0.6}px;height:${ph + 0.6}px;top:${r * ph}px`;
+      if (name === 'face') { f.style.backgroundSize = `${tile}px`; f.style.backgroundPosition = `${(W - tile) / 2 - c * pw}px ${-r * ph}px`; }
+      return f;
+    })) };
+  });
+  return { draw(p) {
+    const rise = span(p, 0, 0.36), wide = Math.PI * (1 - span(p, 0.24, 0.76)), drop = 180 * (1 - span(p, 0.52, 0.98));
+    dim.style.opacity = 0.35 * rise;
+    let x = 0, z = 0, lo = 0, hi = 0;
+    parts.forEach(({ col, faces }, c) => {
+      const odd = c % 2, turn = odd ? wide * (c % 4 === 1 ? 1 : -1) : 0;
+      col.style.transform = `translate3d(${x}px,0,${z - c * 0.4}px) rotateY(${turn}rad)`;
+      x += pw * Math.cos(turn); z -= pw * Math.sin(turn);
+      lo = Math.min(lo, x); hi = Math.max(hi, x);
+      faces.forEach(([front, back], r) => {
+        const fall = r ? -drop : 0, behind = r ? -(drop / 180) : 0;
+        front.style.transform = `translateZ(${behind}px) rotateX(${fall}deg)`;
+        back.style.transform = `translateZ(${behind - 0.2}px) rotateX(${fall}deg) rotateY(180deg)`;
+        front.style.setProperty('--shade', (0.3 * Math.abs(Math.sin(turn)) + (r ? 0.3 * Math.sin((drop * Math.PI) / 180) : 0)).toFixed(3));
+      });
+    });
+    sheet.style.setProperty('--edge', (0.16 * (1 - span(p, 0.8, 1))).toFixed(3));
+    const y = mix(H * 1.05, (ph / 2) * (drop / 180), rise);
+    sheet.style.transform = `translate3d(${W / 2 - (lo + hi) / 2}px,${y}px,0) rotate(${(1 - span(p, 0.1, 0.7)) * -7}deg)`;
+  } };
+}
+
+// The dunes and suns as they are drawn in suns.webp, 1920 by 900.
+const DUNES = [[800, 5, 0.4, 13], [828, 4, 2.2, 14], [862, 3.2, 4.4, 12]];
+const DUNE_COLOURS = ['#2b57dc', '#1f48c8', '#183aaa'];
+const duneAt = (k, u) => { const [y, f, ph, am] = DUNES[k]; return y - am * Math.sin(u * f + ph) - am * 0.35 * Math.sin(u * f * 2.3 + ph * 2); };
+function desert(W, H) {
+  const s = Math.max(W, 120 * rem()) / 1920, left = W <= 56 * rem() ? -11 * rem() : 0;
+  return { s, x: (v) => left + v * s, y: (v) => H - (900 - v) * s, back: (px) => (px - left) / (1920 * s) };
+}
+
+/** Experience to JediFy: the map's contour lines flatten and settle into the dunes. */
+function dunes(el, { W, H, from, to, fromH, toH }) {
+  const paper = ground(el, from, fromH, H - fromH), sky = add(el, 'sky');
+  sky.style.background = 'linear-gradient(#1f4bd8 35%, #4676f0)';
+  const g = canvas(el, W, H), end = ground(el, to, toH), d = desert(W, H), next = random(3);
+  const tile = 60 * rem(), k = tile / 900, x0 = (W - tile) / 2, y0 = H - fromH;
+  const lines = [];
+  for (let ty = Math.floor(-y0 / tile) * tile + y0; ty < H; ty += tile) for (let tx = x0 - Math.ceil(x0 / tile) * tile; tx < W; tx += tile) {
+    for (const [big, ...pts] of contours) {
+      const q = [];
+      let top = Infinity, low = -Infinity, l = Infinity, r = -Infinity;
+      for (let i = 0; i < pts.length; i += 2) {
+        const x = tx + pts[i] * k, y = ty + pts[i + 1] * k;
+        q.push(x, y); top = Math.min(top, y); low = Math.max(low, y); l = Math.min(l, x); r = Math.max(r, x);
+      }
+      if (low < 0 || top > H || r < 0 || l > W) continue;
+      const dune = Math.floor(next() * 3), under = next() ** 2 * 26 * d.s;
+      for (let i = 0; i < q.length; i += 2) q[i + 1] = [q[i + 1], d.y(duneAt(dune, d.back(q[i]))) + under];
+      lines.push({ big, q, wait: 0.16 * (1 - clamp((top + low) / 2 / H)) + next() * 0.06 });
+    }
+  }
+  return { draw(p) {
+    paper.style.opacity = span(p, 0, 0.22);
+    sky.style.opacity = span(p, 0.3, 0.68);
+    end.style.opacity = span(p, 0.9, 1);
+    g.clearRect(0, 0, W, H);
+    // A sign taller than the screen has its dunes further down.
+    g.save(); g.translate(0, (toH - H) * span(p, 0.7, 0.92));
+    // The suns come up behind the dunes.
+    const up = span(p, 0.5, 0.88), sunk = (1 - up) * 190 * d.s;
+    if (up > 0) for (const [x, y, r, c] of [[330, 745, 50, '#e2ebff'], [432, 778, 30, '#b0c8ff']]) {
+      g.fillStyle = c; g.globalAlpha = up; g.beginPath(); g.arc(d.x(x), d.y(y) + sunk, r * d.s, 0, 7); g.fill();
+    }
+    const sand = span(p, 0.5, 0.8);
+    if (sand > 0) DUNE_COLOURS.forEach((c, i) => {
+      g.fillStyle = c; g.globalAlpha = sand; g.beginPath(); g.moveTo(0, H * 2);
+      for (let x = 0; x <= W + 12; x += 12) g.lineTo(x, d.y(duneAt(i, d.back(x))));
+      g.lineTo(W + 12, H * 2); g.fill();
+    });
+    const colour = mixColour([205, 215, 222], [140, 172, 255], span(p, 0.25, 0.6)), show = span(p, 0.1, 0.26);
+    g.strokeStyle = colour; g.lineJoin = 'round';
+    for (const heavy of [0, 1]) {
+      g.globalAlpha = show * (heavy ? 0.95 : 0.5) * (1 - 0.75 * span(p, 0.78, 1)); g.lineWidth = heavy ? 1.6 : 1; g.beginPath();
+      for (const { big, q, wait } of lines) {
+        if (big !== heavy) continue;
+        const e = span(p, 0.24 + wait, 0.62 + wait);
+        g.moveTo(q[0], mix(q[1][0], q[1][1], e));
+        for (let i = 2; i < q.length; i += 2) g.lineTo(q[i], mix(q[i + 1][0], q[i + 1][1], e));
+      }
+      g.stroke();
+    }
+    g.restore();
+  } };
+}
+
+/** JediFy to Cafe Finder: the nearer sun warms and swells until it is the tablecloth. */
+function sun(el, { W, H, to, toH }) {
+  const gap = add(el, 'gap'), warm = add(el, 'warm'), glow = add(el, 'glow'), disc = add(el, 'disc'), cloth = ground(el, to, toH);
+  const d = desert(W, H), x0 = d.x(330), y0 = d.y(745), r0 = 50 * d.s, far = Math.hypot(W, H) / 2 + 40;
+  const mid = Math.min(W, H) * 0.24, g = r0 * 1.9;
+  // Sky where the sun was, down to the dune.
+  gap.style.cssText = `left:${x0 - g}px;top:${y0 - g}px;width:${g * 2}px;height:${g * 2}px;clip-path:inset(0 0 ${y0 + g - d.y(duneAt(0, 330 / 1920)) - 1}px 0)`;
+  return { draw(p) {
+    const lift = span(p, 0.04, 0.62), x = mix(x0, W / 2, lift), y = mix(y0, H / 2, lift);
+    const r = mix(mix(r0, mid, span(p, 0.02, 0.48)), far, part(p, 0.36, 1) ** 2.1);
+    gap.style.opacity = part(p, 0.03, 0.06);
+    disc.style.background = mixColour([226, 235, 255], [255, 176, 122], span(p, 0.02, 0.32));
+    disc.style.clipPath = `circle(${r}px at ${x}px ${y}px)`;
+    cloth.style.clipPath = `circle(${Math.max(0, r - mix(0, 14, span(p, 0.3, 0.5)))}px at ${x}px ${y}px)`;
+    cloth.style.opacity = span(p, 0.24, 0.5);
+    glow.style.transform = `translate(${x}px,${y}px) scale(${(r * 2.1) / 200})`;
+    glow.style.opacity = span(p, 0.02, 0.3) * 0.8;
+    warm.style.opacity = span(p, 0.05, 0.6) * 0.75;
+  } };
+}
+
+/** Cafe Finder to Game Solvers: a crossword is filled in across the tablecloth, word by word. */
+const squares = photo('/textures/squared.webp');
+function crossword(el, { W, H, to, toH }) {
+  const g = canvas(el, W, H), end = ground(el, to, toH);
+  const tile = (W <= 56 * rem() ? 44 : 56) * rem(), size = tile / 18, x0 = (W - tile) / 2 - Math.ceil((W - tile) / 2 / size) * size;
+  const cols = Math.ceil((W - x0) / size), rows = Math.ceil(H / size), cells = growCrossword(cols, rows);
+  const shift = Math.round(((W - tile) / 2 - x0) / size);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${size * 0.62}px "Barlow Condensed", sans-serif`;
+  return { draw(p) {
+    end.style.opacity = span(p, 0.88, 1);
+    g.clearRect(0, 0, W, H);
+    const at = p * 1.02;
+    for (const c of cells) {
+      const start = 0.02 + c.at * 0.72, t = part(at, start, start + 0.07);
+      if (!t) continue;
+      const grow = 0.5 + 0.5 * smooth(t), s = (size + 0.6) * grow, x = x0 + (c.x + 0.5) * size, y = (c.y + 0.5) * size;
+      // Written in white first, then the ink of the page comes up.
+      const ink = c.letter ? part(at, start + 0.1, start + 0.24) : 1;
+      if (ink < 1) { g.fillStyle = '#fff'; g.fillRect(x - s / 2, y - s / 2, s, s); }
+      if (ink > 0) {
+        g.globalAlpha = ink;
+        if (ready(squares)) g.drawImage(squares, (((c.x - shift) % 18 + 18) % 18) * 50, (c.y % 18) * 50, 50, 50, x - s / 2, y - s / 2, s, s);
+        else { g.fillStyle = '#006f62'; g.fillRect(x - s / 2, y - s / 2, s, s); }
+        g.globalAlpha = 1;
+      }
+      if (c.letter) {
+        const gone = 1 - span(p, 0.72, 0.9);
+        if (ink < 1) { g.strokeStyle = '#006f62'; g.globalAlpha = 1 - ink; g.lineWidth = 1.5; g.strokeRect(x - s / 2 + 0.75, y - s / 2 + 0.75, s - 1.5, s - 1.5); }
+        g.globalAlpha = t * gone * mix(1, 0.75, ink); g.fillStyle = mixColour([0, 111, 98], [255, 255, 255], ink); g.fillText(c.letter, x, y + size * 0.04);
+        g.globalAlpha = 1;
+      }
+    }
+  } };
+}
+
+/** Game Solvers to About me: snow falls, settles on the puzzle's buttons, and drifts up over it. */
+const snowPhoto = photo('/about/snow.webp');
+function snow(el, { W, H, from, fromH, toH }) {
+  const g = canvas(el, W, H), next = random(11), small = W < 700;
+  const flakes = Array.from({ length: small ? 90 : 190 }, () => { const near = next(); return { x: next() * W, y: next(), r: 1 + near * near * 5, v: 0.7 + near * 1.5, sway: next() * 7 }; });
+  // The next sign's snow, once, at screen size.
+  const field = document.createElement('canvas');
+  field.width = W; field.height = H;
+  let painted = false;
+  const paint = () => {
+    const f = field.getContext('2d'), s = Math.max(W / snowPhoto.naturalWidth, toH / snowPhoto.naturalHeight), w = snowPhoto.naturalWidth * s, h = snowPhoto.naturalHeight * s;
+    f.drawImage(snowPhoto, (W - w) / 2, (toH - h) / 2, w, h);
+    const m = f.createLinearGradient(0, 0, 0, toH * 0.22);
+    m.addColorStop(0, 'transparent'); m.addColorStop(1, '#000');
+    f.globalCompositeOperation = 'destination-in'; f.fillStyle = m; f.fillRect(0, 0, W, H);
+    f.globalCompositeOperation = 'destination-over'; f.fillStyle = '#fff'; f.fillRect(0, 0, W, H);
+    painted = true;
+  };
+  const top = from.getBoundingClientRect().top, offset = H - fromH;
+  const ledges = [...from.querySelectorAll('.btn, .card, .modes')].map((b) => b.getBoundingClientRect()).filter((r) => r.width)
+    .map((r) => ({ x: r.left + 5, y: r.top - top + offset + 2, w: r.width - 10, bump: next() * 6 })).filter((r) => r.y > 0 && r.y < H);
+  const bumps = [[0.9, 0.3, 0.5], [2.3, 1.9, 0.28], [5.1, 4.2, 0.12], [11, 0.8, 0.05]];
+  const drift = (x, p) => { let b = 0; for (const [f, ph, a] of bumps) b += a * Math.sin((x / Math.max(W, 700)) * f * 6.28 + ph + p * 0.8); return b; };
+  return { draw(p) {
+    if (!painted && ready(snowPhoto)) paint();
+    g.clearRect(0, 0, W, H);
+    const cap = span(p, 0.1, 0.5);
+    g.fillStyle = '#fff';
+    if (cap > 0) for (const { x, y, w, bump } of ledges) {
+      const h = cap * 11, n = Math.max(2, Math.round(w / 26));
+      g.beginPath(); g.moveTo(x, y);
+      for (let i = 0; i < n; i++) g.quadraticCurveTo(x + (w * (i + 0.5)) / n, y - h * (1.3 + 0.5 * Math.sin(i * 2.4 + bump)), x + (w * (i + 1)) / n, y - (i < n - 1 ? h * 0.45 : 0));
+      g.fill();
+    }
+    g.globalAlpha = part(p, 0, 0.1);
+    for (const f of flakes) {
+      const y = ((f.y + p * f.v * 1.6) % 1.1) * H - 10, x = f.x + Math.sin(p * 9 + f.sway) * 16;
+      g.beginPath(); g.arc(x, y, f.r, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+    const high = H * 0.17, level = mix(H + high * 1.2, -high * 1.2, part(p, 0.1, 1) ** 1.35);
+    const edge = (lift) => { g.beginPath(); g.moveTo(-10, H + 10); for (let x = -10; x <= W + 14; x += 14) g.lineTo(x, level + drift(x, p) * high - lift); g.lineTo(W + 14, H + 10); g.closePath(); };
+    g.fillStyle = 'rgb(255 255 255 / 0.45)'; edge(high * 0.13); g.fill();
+    g.save(); edge(0); g.clip();
+    if (painted) g.drawImage(field, 0, 0, W, H); else g.fillRect(0, 0, W, H);
+    g.restore();
+    g.strokeStyle = '#fff'; g.lineWidth = 7; edge(-2); g.stroke();
+  } };
+}
+
+/** About me to Get in touch: the sun goes down on the snow, and the mountains stand up against the night. */
+function night(el, { W, H, to, toH }) {
+  const tint = add(el, 'tint'), sky = add(el, 'sky'), ridge = add(el, 'ridge', 'img'), end = ground(el, to, toH);
+  const wide = Math.max(W, 75 * rem());
+  ridge.alt = ''; ridge.src = '/textures/ridge.webp';
+  ridge.style.cssText = `width:${wide}px;left:${(W - wide) / 2}px`;
+  return { draw(p) {
+    tint.style.opacity = span(p, 0, 0.42);
+    sky.style.opacity = span(p, 0.3, 0.8);
+    ridge.style.transform = `translate3d(0,${(1 - span(p, 0.12, 0.86)) * 105}%,0)`;
+    end.style.opacity = span(p, 0.8, 1);
+  } };
+}
+
+export const SCENES = [['map', map], ['dunes', dunes], ['sun', sun], ['crossword', crossword], ['snow', snow], ['night', night]];

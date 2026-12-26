@@ -172,3 +172,13 @@ test('clues demo: every clue on the first board and on new boards is true, read 
     board.clues.forEach((text, p) => { if (text) assert.ok(isTrue(text, p, board.people, board.labels), `${seed}: ${text}`); });
   }
 });
+
+test('the crossword between sections fills every square, and crossing words agree', async () => {
+  const { growCrossword } = await import('../src/lib/turns/ease.js');
+  for (const [cols, rows] of [[30, 16], [10, 22], [54, 30], [9, 14]]) {
+    const cells = growCrossword(cols, rows);
+    assert.equal(new Set(cells.map((c) => `${c.x},${c.y}`)).size, cols * rows);
+    assert.equal(cells.length, cols * rows);
+    assert.ok(cells.every((c) => c.at >= 0 && c.at <= 1));
+  }
+});

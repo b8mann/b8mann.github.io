@@ -68,7 +68,7 @@ button, input { font: inherit; color: inherit; }
 /* Each section sits on something from its own story. The papers repeat without a seam. */
 .sign-cobalt.sign { background: var(--field) url('/textures/suns.webp') left bottom / max(100%, 120rem) auto no-repeat; }
 .sign-orange.sign { background: var(--field) url('/textures/napkin.webp') center top / 56rem; }
-#daily-game-solvers { --words: url('/textures/words.webp'); }
+.words { --words: url('/textures/words.webp'); }
 .sign-teal.sign { background: var(--words, none) max(var(--gutter), 50vw - 42rem) 3.4rem / 13rem no-repeat, var(--field) url('/textures/squared.webp') center top / 56rem; }
 @media (max-width: 56rem) {
   /* Room below the text for the suns. */
