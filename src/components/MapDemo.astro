@@ -1,38 +1,15 @@
 ---
+import '@fontsource/patrick-hand/latin-400.css';
 import { SAMPLES } from '../lib/map-demo/sample.js';
 ---
-<div class="map-app" data-app data-view="note">
-  <div class="tabs" role="group" aria-label="Show">
-    <button type="button" data-show="note" aria-pressed="true">Your note</button>
-    <button type="button" data-show="list" aria-pressed="false">Your list</button>
+<div class="map-app" data-app>
+  <div class="note">
+    <div class="scrap"><textarea data-note spellcheck="false" aria-label="Your note: a list of places. Edit it and the map updates." set:text={SAMPLES.scrap} /></div>
+    <p data-read role="status"></p>
   </div>
-
-  <section class="note" aria-label="Your note">
-    <h3>Your note</h3>
-    <div class="chips" role="group" aria-label="Sample to paste">
-      <button type="button" data-sample="notes" aria-pressed="true">Phone notes</button>
-      <button type="button" data-sample="chat" aria-pressed="false">Group chat</button>
-      <button type="button" data-sample="sheet" aria-pressed="false">Spreadsheet</button>
-    </div>
-    <textarea data-note spellcheck="false" aria-label="List of places. Edit it and the map updates." set:text={SAMPLES.notes} />
-    <p class="read" data-read role="status"></p>
-  </section>
-
-  <section class="list" aria-label="Your list">
-    <h3>Your list</h3>
-    <div class="types" data-types role="group" aria-label="Kind of place"></div>
-    <div class="when">
-      <label><input type="checkbox" data-open-on /> <span data-open-text>Open Friday at 8 pm</span></label>
-      <input type="range" data-open min="480" max="1620" step="30" value="1200" aria-label="Time on Friday" />
-    </div>
-    <p class="count" data-count role="status"></p>
-    <ol data-rows></ol>
-  </section>
-
   <div class="map">
-    <div data-map></div>
-    <p class="hint">Drag the blue dot to re-rank.</p>
-    <p class="map-msg" data-map-msg>Loading the map…</p>
+    <div class="land" data-map><p class="map-msg" data-map-msg>Loading the map…</p></div>
+    <p><span data-closest role="status"></span>. Drag the blue dot to move.</p>
   </div>
 </div>
 <script>
@@ -47,60 +24,25 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
   document.querySelectorAll('.map-app').forEach((el) => io.observe(el));
 </script>
 <style is:global>
-  /* Papers on a cafe napkin: a notepad, a list and a map cut out along the coast. */
+  /* On the cafe napkin: a scribbled note, and a map cut out along the coast. */
   .map-app {
     --paper: #fffdf8; --ink-soft: #655a52; --rule: #e9ded2; --me: #1f6fd6; --ok: #12734a;
-    display: grid; grid-template-columns: 16rem 19rem minmax(0, 1fr); gap: 1rem; height: 36rem;
-    color: var(--ink); font-size: 1rem; line-height: 1.4;
+    display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); gap: 1rem clamp(1.5rem, 3vw, 3rem); align-items: center;
+    color: var(--ink); font-size: 1.0625rem; line-height: 1.4;
   }
-  .map-app > section { overflow: hidden; border-radius: 0.6rem; background: var(--paper); box-shadow: 0 1px 2px rgb(90 35 5 / 0.25), 0 10px 24px -8px rgb(90 35 5 / 0.35); }
-  .map-app > section { display: flex; flex-direction: column; min-height: 0; padding: 1.1rem 1.2rem; }
-  .map-app h3 { font: var(--display-weight) 1.7rem/1 var(--display-face); }
   .map-app button { font: inherit; color: inherit; cursor: pointer; }
   .map-app :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-  .map-app .tabs { display: none; }
-  .map-app .chips { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.5rem; }
-  .map-app .chips button { min-height: 2.2rem; padding: 0; border: 0; background: none; color: var(--ink-soft); font-size: 0.95rem; }
-  .map-app .chips button:hover { color: var(--ink); }
-  .map-app .chips button[aria-pressed='true'] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.3em; text-decoration-color: var(--orange); }
-  /* Ruled lines that scroll with the note. */
-  .map-app textarea { flex: 1; min-height: 0; width: calc(100% + 2.4rem); margin: 0.6rem -1.2rem 0; padding: 0 1.2rem; resize: none; border: 0; border-block: 1px solid var(--rule); background: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), var(--rule) calc(1.75rem - 1px) 1.75rem) local; color: var(--ink); font: 400 1rem/1.75rem var(--text-face); }
-  .map-app textarea:focus-visible { outline-offset: -3px; }
-  .map-app .read { min-height: 4.2em; padding-top: 0.75rem; color: var(--ink-soft); font-size: 0.95rem; }
-  .map-app .read b { color: var(--ink); }
-  .map-app .types { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0.9rem -0.4rem 0; }
-  .map-app .types button { display: grid; justify-items: center; gap: 0.3rem; padding: 0; border: 0; background: none; font-size: 0.85rem; }
-  .map-app .types svg { box-sizing: content-box; padding: 0.5rem; border-radius: 50%; background: #f5ece2; }
-  .map-app .types button:hover svg { background: var(--rule); }
-  .map-app .types button[aria-pressed='true'] { font-weight: 700; }
-  .map-app .types button[aria-pressed='true'] svg { background: var(--c); }
-  .map-app .types button[data-k='All'][aria-pressed='true'] svg { color: var(--white); }
-  .map-app .when { display: grid; gap: 0.3rem; margin-top: 1.1rem; }
-  .map-app .when label { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; cursor: pointer; }
-  .map-app .when input { margin: 0; accent-color: var(--ink); }
-  .map-app .when input[type='checkbox'] { width: 1.15rem; height: 1.15rem; }
-  .map-app .when input[type='range'] { width: 100%; height: 1.75rem; cursor: pointer; }
-  .map-app .count { margin-top: 0.4rem; color: var(--ink-soft); font-size: 0.95rem; }
-  .map-app ol { flex: 1; min-height: 0; margin: 0.5rem -1.2rem -1.1rem; overflow-y: auto; border-top: 1px solid var(--rule); }
-  .map-app ol button { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; width: 100%; padding: 0.6rem 1.2rem; border: 0; border-bottom: 1px solid var(--rule); background: none; text-align: left; }
-  .map-app ol button:hover { background: #f8f0e6; }
-  .map-app ol button:focus-visible { outline-offset: -3px; }
-  .map-app .dot { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; font-weight: 700; }
-  .map-app .what { display: block; min-width: 0; }
-  .map-app .what > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .map-app .what b { font-size: 1.05rem; }
-  .map-app .what small, .map-app .far small { color: var(--ink-soft); font-size: 0.88rem; }
-  .map-app .far { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .map-app .far small { display: block; font-weight: 400; }
-  .map-app .is-done { opacity: 0.6; }
-  .map-app .empty { padding: 1.5rem 1.2rem; color: var(--ink-soft); }
+  .map-app p { text-align: center; }
+  .map-app .scrap { height: 34rem; padding: 2.4rem 1.6rem 2rem 2.2rem; rotate: -1.6deg; background: url('/textures/scrap.webp') center / 100% 100%; filter: drop-shadow(0 1px 1px rgb(90 35 5 / 0.35)) drop-shadow(0 9px 12px rgb(90 35 5 / 0.3)); }
+  .map-app textarea { display: block; width: 100%; height: 100%; padding: 0; resize: none; border: 0; background: none; color: #1d2b57; font: 400 1.45rem/1.24 'Patrick Hand', var(--text-face); }
+  .map-app .note p { margin-top: 0.75rem; }
   .map-app .map { position: relative; min-width: 0; }
-  .map-app [data-map] { position: absolute; inset: 0; }
+  .map-app .land { height: 33rem; }
+  .map-app .map-msg { position: absolute; z-index: 2; top: 45%; left: 50%; translate: -50% -50%; }
+  .map-app .map-msg[hidden] { display: none; }
+
   /* The land has no frame. Where it runs off the side, it fades. */
   .map-app .maplibregl-canvas { mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent); mask-composite: intersect; }
-  .map-app .hint, .map-app .map-msg { position: absolute; z-index: 2; left: 0.75rem; top: 0.75rem; max-width: calc(100% - 1.5rem); font-size: 1rem; font-weight: 600; pointer-events: none; }
-  .map-app .map-msg { top: 50%; left: 50%; translate: -50% -50%; }
-  .map-app .map-msg[hidden] { display: none; }
 
   /* Pins, clusters and popups, from the app's stylesheet. */
   .map-app .maplibregl-map { font: inherit; }
@@ -129,19 +71,11 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
   .map-app .maplibregl-ctrl-attrib { background: none; color: var(--ink); font-size: 11px; }
   .map-app .maplibregl-ctrl-attrib a { color: var(--ink); }
 
-  /* Narrower: the map on top, then the note or the list. */
-  @media (max-width: 72rem) {
-    .map-app { grid-template: 22rem auto 30rem / minmax(0, 1fr); gap: 0.75rem; height: auto; }
-    .map-app .map { grid-row: 1; }
-    .map-app .tabs { display: grid; grid-template-columns: 1fr 1fr; border: 3px solid var(--ink); border-radius: 0.8rem; overflow: hidden; background: var(--paper); }
-    .map-app .tabs button { min-height: 2.9rem; border: 0; background: none; font-weight: 700; }
-    .map-app .tabs button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-    .map-app .tabs button:focus-visible { outline-offset: -7px; }
-    .map-app > section { grid-row: 3; }
-    .map-app[data-view='note'] > .list, .map-app[data-view='list'] > .note, .map-app h3 { display: none; }
-    .map-app .chips { margin-top: 0; }
-    .map-app .chips button { min-height: 2.75rem; }
-    .map-app .types { margin-top: 0; }
+  @media (max-width: 62rem) {
+    .map-app { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .map-app .note { width: 100%; max-width: 25rem; }
+    .map-app .map { width: 100%; }
+    .map-app .land { height: clamp(14rem, 62vw, 30rem); }
   }
-  @media (max-width: 40rem) { .map-app { grid-template-rows: 17rem auto 29rem; } .map-app[data-view='note'] { grid-template-rows: 17rem auto 22rem; } }
+  @media (max-width: 25rem) { .map-app .scrap { height: 31rem; padding-inline: 1.7rem 1.1rem; } .map-app textarea { font-size: 1.2rem; } }
 </style>

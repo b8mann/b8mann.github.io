@@ -97,6 +97,13 @@ test('swipe: a still palm pauses once until the hand leaves; bad hands are rejec
 
 const by = (r) => Object.fromEntries(r.places.map((p) => [p.id, p]));
 
+test('the scribbled note in the demo is read in full', () => {
+  const { places, missing } = readPlaces(SAMPLES.scrap);
+  assert.deepEqual(missing, []);
+  assert.equal(places.length, 12);
+  assert.deepEqual(places.filter((p) => p.status === 'done').map((p) => p.name), ['Salt Union']);
+});
+
 test('every sample is read in full', () => {
   const n = readPlaces(SAMPLES.notes), c = readPlaces(SAMPLES.chat), t = readPlaces(SAMPLES.sheet);
   assert.deepEqual([n.missing, c.missing, t.missing], [[], [], []]);

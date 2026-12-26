@@ -3,20 +3,15 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibregl from 'maplibre-gl';
 import { createMap } from './map.js';
-import { mainOf, inMain, groupOf } from './categories.js';
-import { iconMarkup } from './icons.js';
-import { openFor, clock, dayName } from './details.js';
-import { distanceMeters, formatDistance, walkTime, formatScore, h } from './util.js';
-import { mainLabels } from './labels.js';
+import { mainOf } from './categories.js';
+import { openFor, clock } from './details.js';
+import { distanceMeters, formatDistance, formatScore, h } from './util.js';
 import { readPlaces } from './read.js';
-import { SAMPLES } from './sample.js';
 
-const FRIDAY = 5;
 // The whole island, so its coast is the edge of the map.
 const ISLAND = [[103.6, 1.2], [104.092, 1.472]];
 // The score is shown on its own, so leave it out of the note.
 const noteOnly = (p) => p.note.replace(/^\d{1,2}(\.\d)?\s*\/\s*(5|10)(\.\s*)?/, '');
-const svg = (name, size) => { const s = document.createElement('span'); s.innerHTML = iconMarkup(name, size); return s.firstChild; };
 
 function mapStyle(data) {
   const line = (w) => ['interpolate', ['linear'], ['zoom'], 10, w, 15, w * 3];
@@ -49,112 +44,44 @@ function mapStyle(data) {
 export async function mountMapDemo(root) {
   const $ = (name) => root.querySelector(`[data-${name}]`);
   const note = $('note');
-  const state = { types: new Set(), status: new Set(['new', 'again']) /* leaves out places marked not worth going back to */, open: null, me: { lat: 1.2968, lng: 103.8462 } };
+  const state = { me: { lat: 1.2968, lng: 103.8462 } };
   let read = readPlaces(note.value);
   let map = null;
 
-  // Within a row, a place needs to match any choice; across rows, it has to pass them all.
-  const flip = (set, k) => (set.has(k) ? set.delete(k) : set.add(k));
-  const openChoice = () => (state.open == null ? null : { day: FRIDAY, minute: state.open });
-  const passes = (p, skip) =>
-    (skip === 'type' || !state.types.size || [...state.types].some((t) => inMain(p.labels, t)))
-    && (skip === 'status' || state.status.has(p.status))
-    && (skip === 'open' || state.open == null || openFor(p.details, openChoice()).open);
-  const shown = () => read.places.filter((p) => passes(p))
+  // Closest first. Places marked as not worth going back to stay off the map, as in the app.
+  const shown = () => read.places.filter((p) => p.status !== 'done')
     .map((p) => ({ ...p, meters: distanceMeters(state.me, p) })).sort((a, b) => a.meters - b.meters);
   const look = (p) => {
     const m = mainOf(p.labels);
     return { colors: m.types.map((t) => t.color), icon: m.types[0]?.icon, extras: m.extras || [] };
   };
 
-  function toggles(el, items) {
-    const had = el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    el.replaceChildren(...items.map((i) => {
-      const b = h('button', { type: 'button', onclick: () => { i.pick(); render(); } }, i.icon && svg(i.icon, 18), i.text, i.n != null && h('span', String(i.n)));
-      b.dataset.k = i.text;
-      b.setAttribute('aria-pressed', String(i.on));
-      if (i.color) b.style.setProperty('--c', i.color);
-      return b;
-    }));
-    if (had) [...el.children].find((b) => b.dataset.k === had)?.focus({ preventScroll: true });
-  }
-
-  function renderFilters() {
-    const { places } = read;
-    toggles($('types'), [
-      { text: 'All', icon: 'all', color: '#14171a', on: !state.types.size, pick: () => state.types.clear() },
-      ...mainLabels.filter((m) => places.some((p) => inMain(p.labels, m.name))).map((m) => (
-        { text: { Restaurants: 'Food' }[m.tab] || m.tab, icon: m.icon, color: m.color, on: state.types.has(m.name), pick: () => flip(state.types, m.name) })),
-    ]);
-    const slider = $('open'), minute = Number(slider.value);
-    const late = minute >= 1440;
-    const words = `Open ${late ? `${dayName(FRIDAY)} night` : dayName(FRIDAY)} at ${clock(minute)}`;
-    $('open-text').textContent = words;
-    slider.setAttribute('aria-valuetext', words);
-    $('open-on').checked = state.open != null;
-  }
-
-  function renderList() {
+  function render() {
     const list = shown();
-    $('count').textContent = `${list.length} of ${read.places.length} places, closest first`;
-    $('rows').replaceChildren(...(list.length ? list.map((p, i) => {
-      const { colors, icon } = look(p);
-      const dot = h('span.dot', i < 3 ? i + 1 : svg(icon, 15));
-      dot.style.background = colors[1] ? `linear-gradient(135deg, ${colors[0]} 0 50%, ${colors[1]} 50%)` : colors[0];
-      const until = state.open == null ? null : openFor(p.details, openChoice()).until;
-      const extra = p.labels.filter((l) => groupOf(l) !== 'main').slice(0, 2).join(', ');
-      return h('li', h('button', { type: 'button', class: p.status === 'done' ? 'is-done' : '', onclick: () => map?.focus(p.id) },
-        dot,
-        h('span.what', h('b', p.name), h('small', [until != null && `till ${clock(until)}`, p.rating != null && `${formatScore(p.rating)}/10`, extra, noteOnly(p)].filter(Boolean).join(' · ') || p.area)),
-        h('span.far', formatDistance(p.meters), h('small', walkTime(p.meters)))));
-    }) : [h('li.empty', 'Nothing matches. Loosen a filter.')]));
-    map?.setPlaces(list.map((p, i) => ({ id: p.id, lat: p.lat, lng: p.lng, title: p.name, ...look(p), faded: p.status === 'done', rank: i < 3 ? i + 1 : 0 })));
+    $('closest').replaceChildren(...(list.length ? ['Closest to you: ', h('b', list[0].name), `, ${formatDistance(list[0].meters)}`] : ['No places in the note yet']));
+    map?.setPlaces(list.map((p, i) => ({ id: p.id, lat: p.lat, lng: p.lng, title: p.name, ...look(p), rank: i < 3 ? i + 1 : 0 })));
     const first = list[0];
     map?.raw.getSource('near')?.setData({ type: 'FeatureCollection', features: first ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[state.me.lng, state.me.lat], [first.lng, first.lat]] } }] : [] });
   }
 
   function renderRead() {
-    const { places, missing, kind } = read;
-    const scored = places.filter((p) => p.rating != null).length;
-    const been = places.filter((p) => p.status !== 'new').length;
-    const s = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-    $('read').replaceChildren(h('b', `Read as a ${kind === 'table' ? 'table' : 'note'}: ${s(places.length, 'place')}, ${s(scored, 'score')}, ${been} visited.`), ' ',
-      missing.length ? `Not in this sample: ${missing.slice(0, 2).join(', ')}${missing.length > 2 ? ` and ${missing.length - 2} more` : ''}. The real app would search the map.`
-        : 'Edit a line and watch the map.');
+    const { places, missing } = read;
+    const skip = places.filter((p) => p.status === 'done').length;
+    $('read').textContent = missing.length
+      ? `Not in this sample: ${missing.slice(0, 2).join(', ')}${missing.length > 2 ? ` and ${missing.length - 2} more` : ''}. The real app would search the map.`
+      : `Found ${places.length} place${places.length === 1 ? '' : 's'}${skip ? `, ${skip} not worth going back to` : ''}. Edit the note and watch the map.`;
   }
-  const render = () => { renderFilters(); renderList(); };
-  const reread = () => {
-    read = readPlaces(note.value);
-    // Drop filters that no longer match anything in the note.
-    state.types.forEach((t) => { if (!read.places.some((p) => inMain(p.labels, t))) state.types.delete(t); });
-    renderRead(); render();
-  };
+  const reread = () => { read = readPlaces(note.value); renderRead(); render(); };
 
   let timer = 0;
-  note.addEventListener('input', () => {
-    clearTimeout(timer); timer = setTimeout(reread, 120);
-    root.querySelectorAll('[data-sample]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-  });
-  root.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener('click', () => {
-    root.querySelectorAll('[data-sample]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    note.value = SAMPLES[b.dataset.sample];
-    note.scrollTop = 0;
-    reread();
-    if (read.places.length) map?.raw.fitBounds(ISLAND, { padding: { top: 8, bottom: 8, left: 14, right: 22 }, duration: 500 });
-  }));
-  root.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => {
-    root.dataset.view = b.dataset.show;
-    root.querySelectorAll('[data-show]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  }));
-  $('open').addEventListener('input', (e) => { state.open = Number(e.target.value); render(); });
-  $('open-on').addEventListener('change', (e) => { state.open = e.target.checked ? Number($('open').value) : null; render(); });
+  note.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(reread, 120); });
 
   renderRead(); render();
 
   const msg = $('map-msg');
   try {
     const data = (await import('./singapore.json')).default;
-    const hoursNow = (p) => { const c = openChoice() || { now: true }; const o = openFor(p.details, c); return { open: o.open, text: `${o.open ? 'Open' : 'Closed'} ${c.now ? 'now' : 'then'}${o.until != null ? `, till ${clock(o.until)}` : ''}` }; };
+    const hoursNow = (p) => { const o = openFor(p.details, { now: true }); return { open: o.open, text: `${o.open ? 'Open' : 'Closed'} now${o.until != null ? `, till ${clock(o.until)}` : ''}` }; };
     map = createMap($('map'), {
       center: [1.3, 103.862], zoom: 11.3, styleUrl: mapStyle(data), maxBounds: [[103.35, 0.9], [104.35, 1.75]],
       options: { minZoom: 8.6, maxZoom: 16, cooperativeGestures: true, fadeDuration: 0 },
@@ -170,14 +97,13 @@ export async function mountMapDemo(root) {
     const me = new maplibregl.Marker({ element: dot, draggable: true }).setLngLat(state.me).addTo(map.raw);
     dot.style.zIndex = '15';
     let frame = 0;
-    me.on('drag', () => { frame ||= requestAnimationFrame(() => { frame = 0; const at = me.getLngLat(); state.me = { lat: at.lat, lng: at.lng }; renderList(); }); });
+    me.on('drag', () => { frame ||= requestAnimationFrame(() => { frame = 0; const at = me.getLngLat(); state.me = { lat: at.lat, lng: at.lng }; render(); }); });
     msg.hidden = true;
-    renderList();
+    render();
     map.raw.fitBounds(ISLAND, { padding: { top: 8, bottom: 8, left: 14, right: 22 }, duration: 0 });
   } catch (error) {
     console.warn(error);
     map = null;
-    msg.textContent = 'The map could not start in this browser. The list still works.';
-    root.querySelector('.hint').hidden = true;
+    msg.textContent = 'The map could not start in this browser.';
   }
 }

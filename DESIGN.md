@@ -7,7 +7,7 @@ Everyday problems: each project opens with the problem it solves, and its demo i
 - **Photo.** A cutout that stands on something: the first sign's border, or the first project panel on narrower screens. No boxed portraits. About me shows several cutouts on real snow, with soft shadows and no overlaps.
 - **Yellow** (`#ffd21f`) is for feedback only: focus and pressed buttons.
 - **Type.** Barlow Condensed 700 for sign text, Barlow for reading. Condensed headings, regular text.
-- **Cafe Finder's demo** is papers on the napkin: a notepad, a list and a map cut out along the coast. The real app is dark.
+- **Cafe Finder's demo** is two things on the napkin: a handwritten note on scrunched paper, and a map cut out along the coast. No filters or list. The real app is dark and has both. Patrick Hand is only for handwriting.
 - **Icons.** Phosphor, fill weight only. On the experience timeline, round nodes are work and diamonds are study.
 - **Demos** show the project's real idea using its real logic, drawn as part of the sign.
 - **Motion.** Things move only when the visitor acts.

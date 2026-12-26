@@ -24,7 +24,23 @@ const key = (s) => s.normalize('NFD').toLowerCase().replace(/\band\b/g, '&').rep
 const byKey = new Map(PLACES.map((p) => [key(p.name), p]));
 export const findPlace = (name) => byKey.get(key(name)) || null;
 
+// `scrap` is the note in the demo. The tests read the others too.
 export const SAMPLES = {
+  scrap: `CAFES!!
+- Slow Drip, flat white
+- Second Breakfast 9/10
+- Oat & Ember, Holland V
+- Half Moon Social - coffee by day
+
+bars: Corner Stool; Low Tide; Paper Moon
+
+dinner
+- Little Furnace - pizza, date night
+- Green Ladle (book ahead) 8.5/10
+- Salt Union (too loud) 5/10
+- Tin Roof Noodles
+
+dessert: Cloud Nine Gelato`,
   notes: `Cafés
 [ ] Slow Drip – flat white, laptop friendly
 [v] Second Breakfast (sourdough) 9/10
