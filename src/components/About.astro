@@ -7,12 +7,11 @@ import { profile } from '../data/profile';
     <p class="lede">{profile.about}</p>
   </div>
   <div class="scene">
-    <img class="lake" src="/ice-lake.webp" alt={`${profile.name} walking across a frozen lake towards snowy mountains at sunset`} width="1190" height="1730" loading="lazy" />
-    <img class="ski" src="/skiing.webp" alt={`${profile.name} in a ski helmet and goggles, arms crossed, beside a pair of skis`} width="1190" height="1725" loading="lazy" />
+    <img src="/matterhorn.webp" alt={`${profile.name} stretched out on a wooden lounger in the snow, with the Matterhorn behind`} width="1190" height="1700" loading="lazy" />
   </div>
 </section>
 <style>
-  /* Two photos as one winter scene: the lake fades out of the white page, and into the ski slope. The other edges meet the sign's frame. */
+  /* The photo fades into the white page. The other edges meet the sign's frame. */
   .about {
     --line: clamp(3px, 0.4vw, 6px);
     --in: calc(clamp(0.5rem, 1.1vw, 1rem) + var(--line) - 1px);
@@ -20,17 +19,14 @@ import { profile } from '../data/profile';
   }
   .text { z-index: 1; width: 100%; max-width: 84rem; margin-inline: auto; }
   .text .lede { max-width: 30rem; }
-  .scene { position: absolute; inset: var(--in) var(--in) var(--in) 38%; overflow: hidden; border-radius: 0 var(--corner) var(--corner) 0; }
-  img { position: absolute; top: 0; height: 100%; object-fit: cover; }
-  .lake { left: 0; width: 64%; object-position: 50% 60%; mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.04) 7.8%, rgb(0 0 0 / 0.16) 15.6%, rgb(0 0 0 / 0.37) 23.4%, rgb(0 0 0 / 0.63) 31.2%, rgb(0 0 0 / 0.84) 39%, rgb(0 0 0 / 0.96) 45.8%, #000 52%); }
-  .ski { right: 0; width: 54%; object-position: 50% 80%; mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.04) 4.5%, rgb(0 0 0 / 0.16) 9%, rgb(0 0 0 / 0.37) 13.5%, rgb(0 0 0 / 0.63) 18%, rgb(0 0 0 / 0.84) 22.5%, rgb(0 0 0 / 0.96) 26.4%, #000 30%); }
+  .scene { position: absolute; inset: var(--in) var(--in) var(--in) 42%; overflow: hidden; border-radius: 0 var(--corner) var(--corner) 0; }
+  img { width: 100%; height: 100%; object-fit: cover; object-position: 0 70%; mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.04) 3.3%, rgb(0 0 0 / 0.16) 6.6%, rgb(0 0 0 / 0.37) 9.9%, rgb(0 0 0 / 0.63) 13.2%, rgb(0 0 0 / 0.84) 16.5%, rgb(0 0 0 / 0.96) 19.4%, #000 22%); }
   @media (min-width: 56.01rem) {
     .text .lede { max-width: min(30rem, 44vw - var(--gutter)); }
   }
   @media (max-width: 56rem) {
     .about { min-height: 0; padding-bottom: var(--in); align-content: start; }
-    .scene { position: relative; inset: auto; height: min(115vw, 44rem); margin: -1rem calc(var(--in) - var(--gutter)) 0; border-radius: 0 0 var(--corner) var(--corner); mask: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.04) 5.7%, rgb(0 0 0 / 0.16) 11.4%, rgb(0 0 0 / 0.37) 17.1%, rgb(0 0 0 / 0.63) 22.8%, rgb(0 0 0 / 0.84) 28.5%, rgb(0 0 0 / 0.96) 33.4%, #000 38%); }
-    .lake { width: 60%; mask: none; }
-    .ski { width: 56%; }
+    .scene { position: relative; inset: auto; height: min(125vw, 60rem); margin: -1rem calc(var(--in) - var(--gutter)) 0; border-radius: 0 0 var(--corner) var(--corner); mask: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.04) 3.6%, rgb(0 0 0 / 0.16) 7.2%, rgb(0 0 0 / 0.37) 10.8%, rgb(0 0 0 / 0.63) 14.4%, rgb(0 0 0 / 0.84) 18%, rgb(0 0 0 / 0.96) 21.1%, #000 24%); }
+    img { object-position: 50% 60%; mask: none; }
   }
 </style>
