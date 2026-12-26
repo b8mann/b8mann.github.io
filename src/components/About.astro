@@ -8,8 +8,10 @@ const { name, about } = profile;
     <p class="lede">{about}</p>
   </div>
   <div class="scene">
-    <img class="angel" src="/about/angel.webp" alt={`${name} lying in the snow with arms spread`} width="868" height="473" loading="lazy" />
+    <img class="walker" src="/about/walker.webp" alt={`${name} walking away in a black jacket`} width="348" height="704" loading="lazy" />
     <img class="skier" src="/about/skier.webp" alt={`${name} in a ski helmet and goggles, arms crossed, between a pair of skis and poles`} width="728" height="1100" loading="lazy" />
+    <img class="angel" src="/about/angel.webp" alt={`${name} lying in the snow with arms spread`} width="868" height="473" loading="lazy" />
+    <img class="lounger" src="/about/lounger.webp" alt={`${name} stretched out on a wooden lounger`} width="1185" height="630" loading="lazy" />
   </div>
 </section>
 <style>
@@ -18,15 +20,22 @@ const { name, about } = profile;
   .about::before { z-index: 1; }
   .text { z-index: 1; width: 100%; max-width: 84rem; margin-inline: auto; }
   .text .lede { max-width: 30rem; }
-  .scene { position: absolute; z-index: 1; inset: 2.5rem var(--gutter) 1.75rem 42%; }
+  /* Its right edge is the inside of the frame, where the lounger is cut off. */
+  .scene { --frame: calc(clamp(0.5rem, 1.1vw, 1rem) + 1px); position: absolute; z-index: 1; inset: 2.5rem var(--frame) 1.75rem 42%; }
   img { position: absolute; width: auto; height: auto; }
-  .skier { height: 90%; right: 0; bottom: 0; }
-  .angel { width: 50%; left: -2%; bottom: 3%; }
+  .walker { height: 32%; left: 20%; top: 3%; }
+  .skier { height: 58%; right: 13%; top: 3%; }
+  .angel { width: 37%; left: 0; bottom: 20%; }
+  .lounger { width: 63%; right: 0; bottom: 1%; }
   @media (min-width: 56.01rem) {
     .text .lede { max-width: min(30rem, 42vw - var(--gutter)); }
   }
   @media (max-width: 56rem) {
     .about { min-height: 0; padding-bottom: 2rem; align-content: start; }
-    .scene { position: relative; inset: auto; height: min(118vw, 44rem); margin-top: 1.5rem; }
+    .scene { position: relative; inset: auto; height: min(118vw, 44rem); margin: 1.5rem calc(var(--frame) - var(--gutter)) 0 0; }
+    .walker { height: 30%; left: 10%; top: 0; }
+    .skier { height: 52%; right: 8%; top: 4%; }
+    .angel { width: 48%; left: -3%; bottom: 36%; }
+    .lounger { width: 80%; }
   }
 </style>
