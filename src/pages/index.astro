@@ -68,7 +68,7 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
                   <p class="where">{job.where}. {job.when}.</p>
                   {job.gpa && <p class="marks"><span>GPA {job.gpa}</span>{job.award && <span><Icon name="medal" />{job.award}</span>}</p>}
                 </div>
-                <Logo name={job.logo} alt={job.org} />
+                <Logo name={job.logo} alt={job.logoAlt ?? job.org} />
               </div>
               <ul>{job.points.map((p) => <li>{p}</li>)}</ul>
             </li>
@@ -134,6 +134,7 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
   .node.study :global(.icon) { rotate: -45deg; }
   .job { display: flex; justify-content: space-between; align-items: start; gap: 1.5rem; }
   .job :global(.logo) { flex: none; width: 10rem; height: auto; }
+  .job :global(.logo[src*='nus-']) { width: 14rem; }
   h3 { font-size: calc(clamp(1.4rem, 2.2vw, 1.85rem) * 1.2); padding-top: 0.2rem; }
   .where { margin-top: 0.35rem; font-weight: 600; }
   .marks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }

@@ -29,7 +29,7 @@ Your details, experience and skills are in `src/data/profile.ts`. The CV is `pub
 
 ## Logos
 
-`public/logos/nus.png` and `public/logos/accenture.svg` appear beside the matching entries. Remove a file and that logo disappears; an `.svg` is used ahead of a `.png`. The logos are trademarks of their owners.
+`public/logos/nus-computing.png`, `nus-cde.png` and `accenture.svg` appear beside the matching entries. Remove a file and that logo disappears; an `.svg` is used ahead of a `.png`. The logos are trademarks of their owners.
 
 ## Publish
 

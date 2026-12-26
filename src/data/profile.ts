@@ -18,7 +18,8 @@ export const experience = [
   {
     when: '2026 to now',
     icon: 'graduation-cap',
-    logo: 'nus',
+    logo: 'nus-computing',
+    logoAlt: 'NUS Computing',
     org: 'National University of Singapore',
     what: 'Master of Computing',
     gpa: '4.5 so far',
@@ -54,7 +55,8 @@ export const experience = [
   {
     when: '2019 to 2023',
     icon: 'graduation-cap',
-    logo: 'nus',
+    logo: 'nus-cde',
+    logoAlt: 'NUS College of Design and Engineering',
     org: 'National University of Singapore',
     what: 'Bachelor of Engineering, first class honours',
     gpa: '4.6',
