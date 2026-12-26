@@ -1,4 +1,4 @@
-// JavaScript ports of JediFy's GestureDetector.kt (swipes and held palm) and PeaceDetector.kt, v0.3.0.
+// JavaScript ports of JediFy's GestureDetector.kt (swipes and held palm) and PeaceDetector.kt.
 // Points are MediaPipe's 21 hand landmarks, with x and y from 0 to 1.
 
 export function matchesPeace(points, aspect = 1) {
@@ -28,7 +28,6 @@ export function pace(frameMs) {
     swipeGap: slow ? Math.min(500, Math.max(150, frameMs * 2.5)) : 150,
     peaceGap: slow ? Math.min(500, Math.max(200, frameMs * 2.5)) : 200,
     swipeMs: slow ? Math.min(1100, Math.max(700, frameMs * 5)) : 700,
-    minFrames: frameMs > 110 ? 2 : 3,
     maxStep: slow ? 0.65 : 0.4,
   };
 }
@@ -98,30 +97,33 @@ export function handFrom(points) {
 
 export const SWIPE_DISTANCE = 0.15;
 export const PALM_MS = 900;
-const PALM_JITTER = 0.055, COOLDOWN_MS = 1200, AWAY_MS = 350;
+const PALM_JITTER = 0.055, COOLDOWN_MS = 1200, AWAY_MS = 350, EXIT_CONFIRM_MS = 60, SPEED_MS = 80;
 
-/** Right swipe → 'next', left swipe → 'previous', open palm held still → 'pause'. */
+/**
+ * Right swipe → 'next', left swipe → 'previous', open palm held still → 'pause'.
+ * A swipe counts only once the hand has carried on out of view.
+ */
 export class SwipeDetector {
   #history = []; #lastSeen = -1; #absent = null; #latched = false; #cooldown = 0; #palmSince = null; #palmOrigin = null;
   pace = pace(33);
-  progress = 0;
   get latched() { return this.#latched; }
   readyAt(now) { return !this.#latched && now >= this.#cooldown; }
 
   accept(hand, now) {
     if (!hand) {
       this.#absent ??= now;
-      if (now - this.#absent >= AWAY_MS) this.#latched = false;
-      if (this.#lastSeen >= 0 && now - this.#lastSeen > this.pace.swipeGap) this.#clear();
       this.#palmSince = this.#palmOrigin = null;
-      this.progress = 0;
+      const exit = this.readyAt(now) ? this.#exitSwipe(now) : null;
+      if (exit) return this.#emit(exit, now);
+      if (now - this.#absent >= AWAY_MS) this.#latched = false;
+      if (this.#lastSeen >= 0 && now - this.#lastSeen > this.#exitWindow) this.#clear();
       return null;
     }
     if (this.#absent !== null && now - this.#absent >= AWAY_MS) this.#latched = false;
     this.#absent = null;
     if (this.#lastSeen >= 0 && now - this.#lastSeen > this.pace.swipeGap) this.#clear();
     this.#lastSeen = now;
-    if (this.#latched || now < this.#cooldown) return null;
+    if (!this.readyAt(now)) return null;
     const { center } = hand, prev = this.#history.at(-1);
     if (prev) {
       const ratio = hand.size / prev.hand.size;
@@ -129,22 +131,39 @@ export class SwipeDetector {
     }
     this.#history.push({ time: now, hand });
     while (now - this.#history[0].time > this.pace.swipeMs) this.#history.shift();
-    const h = this.#history, first = h[0];
-    const dx = center.x - first.hand.center.x;
-    const ys = h.map((f) => f.hand.center.y);
-    let path = 0;
-    for (let i = 1; i < h.length; i++) path += Math.abs(h[i].hand.center.x - h[i - 1].hand.center.x);
-    this.progress = Math.min(1, Math.abs(dx) / SWIPE_DISTANCE);
-    if (h.length >= this.pace.minFrames && now - first.time >= 40 && Math.abs(dx) >= SWIPE_DISTANCE
-      && Math.max(...ys) - Math.min(...ys) < 0.13 && path > 0 && Math.abs(dx) / path > 0.8) {
-      return this.#emit(dx > 0 ? 'next' : 'previous', now);
-    }
     const o = this.#palmOrigin;
     if (!hand.open) this.#palmSince = this.#palmOrigin = null;
     else if (!o || Math.hypot(center.x - o.x, center.y - o.y) > PALM_JITTER) {
       this.#palmSince = now;
       this.#palmOrigin = center;
     } else if (now - this.#palmSince >= PALM_MS) return this.#emit('pause', now);
+    return null;
+  }
+
+  get #exitWindow() { return Math.max(AWAY_MS, this.pace.swipeGap); }
+
+  /** The hand is gone: did it leave sideways, or did tracking drop out? Its last speed decides. */
+  #exitSwipe(now) {
+    const h = this.#history, last = h.at(-1);
+    if (h.length < 2) return null;
+    const gone = now - last.time;
+    if (gone < EXIT_CONFIRM_MS || gone > this.#exitWindow) return null;
+    const x = (f) => f.hand.center.x;
+    const recent = h.slice(0, -1).findLast((f) => last.time - f.time >= SPEED_MS) ?? h[0];
+    const dir = Math.sign(x(last) - x(recent));
+    if (!dir) return null;
+    // Only the final sweep counts, not the movement that brought the hand into view.
+    let start = h.length - 1;
+    while (start > 0 && (x(h[start]) - x(h[start - 1])) * dir >= -0.015) start--;
+    const sweep = h.slice(start), first = sweep[0];
+    if (sweep.length < 2 || last.time - first.time < 25 || (x(last) - x(first)) * dir < SWIPE_DISTANCE) return null;
+    const ys = sweep.map((f) => f.hand.center.y);
+    if (Math.max(...ys) - Math.min(...ys) >= 0.13) return null;
+    const from = recent.time < first.time ? first : recent;
+    const reach = x(last) + ((x(last) - x(from)) / Math.max(1, last.time - from.time)) * gone;
+    const margin = Math.min(0.25, last.hand.size * 0.6);
+    if (dir > 0 && reach >= 1 - margin) return 'next';
+    if (dir < 0 && reach <= margin) return 'previous';
     return null;
   }
 

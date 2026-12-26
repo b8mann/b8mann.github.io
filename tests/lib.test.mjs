@@ -52,38 +52,44 @@ test('a long gap in tracking does not re-arm', () => {
 
 // Same cases as JediFy's GestureDetectorTest.kt
 const palm = (x = 0.5, y = 0.5, open = true) => ({ center: { x, y }, open, size: 0.14 });
-const swipe = (d, right, start = 0) => [0, 1, 2, 3, 4, 5].map((i) => d.accept(palm(right ? 0.2 + i * 0.06 : 0.8 - i * 0.06), start + i * 100)).filter(Boolean);
-const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).filter(Boolean);
+const line = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
+/** Frames every 33 ms, then an empty view. Returns [gesture, time] pairs. */
+const play = (d, xs, { start = 0, y = () => 0.5, gone = 14 } = {}) => [...xs.map((x, i) => palm(x, y(i))), ...Array(gone).fill(null)]
+  .map((hand, i) => [d.accept(hand, start + i * 33), start + i * 33]).filter(([g]) => g);
+const names = (...a) => play(...a).map(([g]) => g);
+const swipe = (d, right, start = 0) => names(d, right ? line(0.3, 0.9, 10) : line(0.7, 0.1, 10), { start });
 
-test('swipe: right is next, left is previous, and moving never also pauses', () => {
+test('swipe: right is next, left is previous, and it fires only once the hand has left', () => {
+  assert.deepEqual(swipe(new SwipeDetector(), true), ['next']);
+  assert.deepEqual(swipe(new SwipeDetector(), false), ['previous']);
+  const xs = line(0.2, 0.92, 12), fired = play(new SwipeDetector(), xs);
+  assert.ok(fired[0][1] > 11 * 33 && fired[0][1] <= 16 * 33);
+  assert.deepEqual(names(new SwipeDetector(), [...xs.slice(0, 9), ...Array(10).fill(0.7)], { gone: 0 }), []);
+});
+
+test('swipe: raising a hand, losing it mid-view or dropping it does not count', () => {
+  assert.deepEqual(names(new SwipeDetector(), [...line(0.12, 0.5, 8), ...Array(12).fill(0.5)]), []);
+  assert.deepEqual(names(new SwipeDetector(), line(0.25, 0.45, 20)), []);
+  assert.deepEqual(names(new SwipeDetector(), line(0.5, 0.7, 8), { y: (i) => 0.5 + i * 0.05 }), []);
+  assert.deepEqual(names(new SwipeDetector(), [0.2, 0.8]), []);
+});
+
+test('swipe: works after coming in from the same side, and when a fast hand blurs out early', () => {
+  assert.deepEqual(names(new SwipeDetector(), [...line(0.12, 0.6, 8), ...line(0.6, 0.08, 7)]), ['previous']);
+  assert.deepEqual(names(new SwipeDetector(), [0.3, 0.52]), ['next']);
+});
+
+test('swipe: bringing the hand straight back does not undo it', () => {
   const d = new SwipeDetector();
   assert.deepEqual(swipe(d, true), ['next']);
-  assert.deepEqual(times(25, (i) => d.accept(palm(), 600 + i * 100)), []);
-  assert.deepEqual(swipe(new SwipeDetector(), false), ['previous']);
+  assert.deepEqual(names(d, line(0.9, 0.1, 8), { start: 800, gone: 6 }), []);
+  assert.deepEqual(swipe(d, false, 3000), ['previous']);
 });
 
-test('swipe: a still palm pauses once until the hand leaves', () => {
+test('swipe: a still palm pauses once until the hand leaves; bad hands are rejected', () => {
   const d = new SwipeDetector();
-  assert.deepEqual(times(41, (i) => d.accept(palm(), i * 100)), ['pause']);
-  d.accept(null, 4100); d.accept(null, 4500);
-  assert.deepEqual(times(11, (i) => d.accept(palm(), 4600 + i * 100)), ['pause']);
-});
-
-test('swipe: vertical motion, jitter and dropped frames are ignored', () => {
-  const v = new SwipeDetector(), j = new SwipeDetector(), g = new SwipeDetector();
-  assert.deepEqual(times(6, (i) => v.accept(palm(0.5, 0.2 + i * 0.06, false), i * 100)), []);
-  assert.deepEqual(times(31, (i) => j.accept(palm(i % 2 ? 0.52 : 0.48, 0.5, false), i * 100)), []);
-  g.accept(palm(0.2), 0); g.accept(palm(0.25), 100);
-  assert.equal(g.accept(palm(0.7), 700), null);
-});
-
-test('swipe: a brief loss of tracking does not re-arm; bad hands are rejected', () => {
-  const d = new SwipeDetector();
-  swipe(d, true);
-  d.accept(null, 2000);
-  assert.deepEqual(swipe(d, false, 2100), []);
-  d.accept(null, 3000);
-  assert.deepEqual(swipe(d, false, 3500), ['previous']);
+  assert.deepEqual(names(d, Array(41).fill(0.5), { gone: 1 }), ['pause']);
+  assert.deepEqual(names(d, Array(41).fill(0.5), { start: 1400, gone: 0 }), []);
   assert.equal(handFrom([]), null);
   assert.equal(handFrom(Array(21).fill({ x: 0.5, y: 0.5 })), null);
   assert.equal(handFrom(OPEN).open, true);

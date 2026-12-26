@@ -7,7 +7,7 @@ import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
 import Contact from '../components/Contact.astro';
 import { getProjects } from '../lib/projects';
-import { away, profile, experience, skills } from '../data/profile';
+import { away, profile, experience, skills, certifications } from '../data/profile';
 
 const projects = await getProjects();
 const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label: p.data.label, sign: p.data.sign, href: `#${p.id}` }));
@@ -53,6 +53,10 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
           <dl>
             {skills.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
+          <h3 class="certs"><Icon name="certificate" />Certifications</h3>
+          <dl>
+            {certifications.map(([k, v]) => <div><dt>{v}</dt><dd>{k}</dd></div>)}
+          </dl>
         </div>
         <ol class="route">
           {experience.map((job) => (
@@ -62,7 +66,7 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
                 <div>
                   <h3>{job.what}</h3>
                   <p class="where">{job.where}. {job.when}.</p>
-                  {job.gpa && <p class="gpa">GPA {job.gpa}</p>}
+                  {job.gpa && <p class="marks"><span>GPA {job.gpa}</span>{job.award && <span><Icon name="medal" />{job.award}</span>}</p>}
                 </div>
                 <Logo name={job.logo} alt={job.org} />
               </div>
@@ -117,7 +121,9 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
   .pair .live-note { grid-column: 2; }
   .career { align-items: start; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .aside dl { display: grid; gap: 1rem; margin-top: 2rem; }
-  dt { font-weight: 800; }
+  dt { font-weight: 700; }
+  .certs { display: flex; align-items: center; gap: 0.5rem; margin-top: 3rem; }
+  .certs + dl { margin-top: 1.1rem; }
   .route { --road: 14px; --node: 3.5rem; position: relative; padding-left: calc(var(--node) + 1.5rem); }
   .route::before { content: ''; position: absolute; left: calc(var(--node) / 2 - var(--road) / 2); top: 0.4rem; bottom: 0; width: var(--road); background: var(--ink); }
   .route > li { position: relative; }
@@ -130,7 +136,8 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
   .job :global(.logo) { flex: none; height: 5rem; }
   h3 { font-size: calc(clamp(1.4rem, 2.2vw, 1.85rem) * 1.2); padding-top: 0.2rem; }
   .where { margin-top: 0.35rem; font-weight: 600; }
-  .gpa { display: inline-block; margin-top: 0.6rem; padding: 0.3rem 0.75rem 0.25rem; border: 3px solid var(--ink); border-radius: 0.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .marks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+  .marks > span { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.75rem 0.25rem; border: 3px solid var(--ink); border-radius: 0.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
   .route ul { display: grid; gap: 0.45rem; margin-top: 0.75rem; max-width: 40rem; }
   @media (max-width: 56rem) {
     .career, .pair > div { grid-template-columns: minmax(0, 1fr); }

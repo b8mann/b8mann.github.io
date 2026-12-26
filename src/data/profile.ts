@@ -58,6 +58,7 @@ export const experience = [
     org: 'National University of Singapore',
     what: 'Bachelor of Engineering, first class honours',
     gpa: '4.6',
+    award: 'Dean’s List',
     where: 'National University of Singapore, materials science',
     points: [
       'Final-year project: a bidirectional recurrent network that identifies single-photon emitters with over 95% accuracy, trained on Monte Carlo simulations.',
@@ -69,4 +70,10 @@ export const skills = [
   ['Languages', 'Python, C#, Java, SQL, C++'],
   ['Backend', 'Spring Boot, .NET Core, EF Core, Kafka, REST'],
   ['Cloud', 'Azure, Azure DevOps, Docker, Kubernetes'],
+];
+
+export const certifications = [
+  ['AI Singapore', 'Literacy and Foundations in AI'],
+  ['DataCamp', 'Python and SQL certifications'],
+  ['UC San Diego, on edX', 'Python for Data Science'],
 ];

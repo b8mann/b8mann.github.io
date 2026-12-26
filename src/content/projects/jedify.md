@@ -25,21 +25,23 @@ A phone on a handlebar mount is showing Waze. The rider is wearing gloves and wa
 
 The front camera finds 21 points on the hand, on the phone itself. There are two ways to control the music, and the rider picks one.
 
-**Swipe.** Move a hand right for the next song or left for the previous one. Hold an open palm still to pause. The palm has to cross at least 15% of the view within 700 ms, mostly sideways and without doubling back. Up-and-down movement and jitter are ignored.
+**Swipe.** Move a hand right for the next song or left for the previous one. Hold an open palm still to pause. The swipe counts only when the hand has left the view. A fast hand often blurs out before it reaches the edge, so the app carries its last speed forward to decide whether it really left.
 
 **Peace sign.** Hold a sideways peace sign for 600 ms to skip. A few geometric checks look for two fingers extended and spread, two folded, and the hand lying flat. If tracking drops out or the hand drifts, the clock restarts.
 
-After either one fires, the hand has to leave the view before it can fire again, so one gesture never skips two songs.
+After either one fires there is a short pause before the next can count, so one gesture never skips two songs.
 
 The camera is not always on. It opens for the first 20 seconds of a track, and only while Waze is in front and music is playing. After that, covering the proximity sensor twice wakes it for 8 seconds.
 
 ## What failed
 
-In the first trial on a phone, swipes at speed were missed. Version 0.2 added calibration, which learns a rider's own swipe from ten repetitions of each gesture, and handled faster ones. Version 0.3 added the peace sign and made it the app's starting mode. Swipes are still there to switch back to.
+In the first trial on a phone, swipes at speed were missed. Version 0.2 added calibration, which learns a rider's own swipe from ten repetitions of each gesture, and handled faster ones. The deeper problem was timing. The app acted as soon as a hand had moved far enough, so raising a hand into view could count as a swipe and block the real one. Now it waits for the hand to leave.
+
+Version 0.3 added the peace sign and made it the app's starting mode. Swipes are still there to switch back to.
 
 ## What is still unproven
 
-37 unit tests cover the detectors, the camera timing and the updater. They say nothing about a real ride. Gloves, rain, sunlight and battery use have not been measured, and the hand model was not trained on motorcycle gloves.
+43 unit tests cover the detectors, the camera timing and the updater. They say nothing about a real ride. Gloves, rain, sunlight and battery use have not been measured, and the hand model was not trained on motorcycle gloves.
 
 ## Next
 

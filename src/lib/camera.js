@@ -69,7 +69,7 @@ export async function startCamera({ mode, onGesture, onStop, onProgress }) {
   const g = canvas.getContext('2d');
 
   const peace = new PeaceDetector(), swipe = new SwipeDetector();
-  let frame = 0, lastTime = -1, lastTick = 0, frameMs = 33, frames = 0, stopped = false, swapping = false;
+  let frame = 0, lastTime = -1, lastTick = 0, flash = null, frameMs = 33, frames = 0, stopped = false, swapping = false;
   const say = (text) => { if (label.textContent !== text) label.textContent = text; };
 
   // Move from the graphics chip to the processor, once, if the first fails or is too slow.
@@ -120,11 +120,12 @@ export async function startCamera({ mode, onGesture, onStop, onProgress }) {
       }
     }
     g.fillStyle = '#ffd21f';
-    g.fillRect(0, h - 10, w * (detector.latched ? 1 : detector.progress), 10);
+    g.fillRect(0, h - 10, w * (detector.latched ? 1 : detector.progress ?? 0), 10);
     panel.dataset.ms = String(Math.round(frameMs));
-    say(detector.latched ? 'Take your hand away to reset'
+    if (fired) flash = { text: { next: 'Next', previous: 'Previous', pause: 'Paused' }[fired], until: now + 1200 };
+    say(flash && now < flash.until ? flash.text : detector.latched ? 'Take your hand away to reset'
       : !points ? 'Show a hand'
-      : swiping ? (hand ? 'Swipe left or right' : 'Move your hand back a little')
+      : swiping ? (!hand && Math.hypot(points[0].x - points[9].x, points[0].y - points[9].y) > 0.55 ? 'Move your hand back a little' : 'Swipe right out of view')
       : good ? 'Hold it' : 'Turn it sideways, two fingers out');
     if (fired) onGesture(fired);
   }
