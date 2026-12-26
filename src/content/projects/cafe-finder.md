@@ -9,9 +9,8 @@ summary: Everyone keeps places to try in notes and chats. Cafe Finder reads that
 status: Working app
 stack: [JavaScript modules, MapLibre GL, Firebase, Cloudflare Pages]
 demo: map
-# Add these two lines once the app is renamed and has a new address:
-# live: https://NEW-ADDRESS
-# liveNote: The app needs a Google sign-in. The demo here does not.
+live: https://kool-kafe-klub.pages.dev
+liveNote: The app needs a Google sign-in. The demo here does not.
 ---
 
 ## The problem
