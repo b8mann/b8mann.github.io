@@ -156,7 +156,7 @@ export async function mountMapDemo(root) {
     const data = (await import('./singapore.json')).default;
     const hoursNow = (p) => { const c = openChoice() || { now: true }; const o = openFor(p.details, c); return { open: o.open, text: `${o.open ? 'Open' : 'Closed'} ${c.now ? 'now' : 'then'}${o.until != null ? `, till ${clock(o.until)}` : ''}` }; };
     map = createMap($('map'), {
-      center: [1.3, 103.862], zoom: 11.3, styleUrl: mapStyle(data), maxBounds: [[103.5, 1.12], [104.2, 1.52]],
+      center: [1.3, 103.862], zoom: 11.3, styleUrl: mapStyle(data), maxBounds: [[103.35, 0.9], [104.35, 1.75]],
       options: { minZoom: 8.6, maxZoom: 16, cooperativeGestures: true, fadeDuration: 0 },
       popupFor: (id) => {
         const p = read.places.find((x) => x.id === id);
