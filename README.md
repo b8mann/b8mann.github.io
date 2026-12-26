@@ -17,7 +17,7 @@ Add a Markdown file to `src/content/projects/`. The panel at the top of the home
 
 | Field | What it does |
 | --- | --- |
-| `order` | Position on the page, lowest first |
+| `order` | Position among the projects, lowest first. They come after Experience |
 | `sign` | `cobalt`, `orange`, `teal` or `pink` |
 | `icon` | Any [Phosphor](https://phosphoricons.com) icon name |
 | `headline` | The everyday problem it solves, as a short question |
