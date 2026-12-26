@@ -1,3 +1,6 @@
+// Links that leave the page open in a new tab.
+export const away = { target: '_blank', rel: 'noopener' };
+
 export const profile = {
   name: 'Pratik Shah',
   emails: [

@@ -10,7 +10,7 @@ interface Props { title: string; description: string; theme: string; bodyClass?:
 const { title, description, theme, bodyClass } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
 // Everything is served from this site. connect-src also stops the hand tracker sending usage logs.
-const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; base-uri 'self'; form-action 'none'";
+const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self' blob:; base-uri 'self'; form-action 'none'";
 ---
 <!doctype html>
 <html lang="en">

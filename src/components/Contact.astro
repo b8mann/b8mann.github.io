@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
-import { profile } from '../data/profile';
+import { profile, away } from '../data/profile';
 ---
 <footer class="sign sign-dark contact" id="contact" data-sign>
   <div class="inner">
@@ -16,9 +16,9 @@ import { profile } from '../data/profile';
       ))}
     </ul>
     <p class="actions">
-      <a class="btn solid" href={profile.cv}><Icon name="file-text" />Open CV (PDF)</a>
-      <a class="btn" href={profile.linkedin}><Icon name="linkedin-logo" />LinkedIn</a>
-      <a class="btn" href={profile.github}><Icon name="github-logo" />GitHub</a>
+      <a class="btn solid" href={profile.cv} {...away}><Icon name="file-text" />Open CV (PDF)</a>
+      <a class="btn" href={profile.linkedin} {...away}><Icon name="linkedin-logo" />LinkedIn</a>
+      <a class="btn" href={profile.github} {...away}><Icon name="github-logo" />GitHub</a>
     </p>
   </div>
 </footer>

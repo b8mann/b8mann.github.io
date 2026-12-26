@@ -7,7 +7,7 @@ import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
 import Contact from '../components/Contact.astro';
 import { getProjects } from '../lib/projects';
-import { profile, experience, skills } from '../data/profile';
+import { away, profile, experience, skills } from '../data/profile';
 
 const projects = await getProjects();
 const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label: p.data.label, sign: p.data.sign, href: `#${p.id}` }));
@@ -20,7 +20,7 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
           <h1>{profile.name}</h1>
           <p class="lede">{profile.intro}</p>
           <p class="actions">
-            <a class="btn solid" href={profile.cv}><Icon name="file-text" />Open CV (PDF)</a>
+            <a class="btn solid" href={profile.cv} {...away}><Icon name="file-text" />Open CV (PDF)</a>
             <a class="btn" href="#contact"><Icon name="envelope-simple" />Get in touch</a>
           </p>
         </div>
@@ -36,7 +36,7 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
             <p class="lede">{data.summary}</p>
             <p class="actions">
               <a class="btn solid" href={`/projects/${id}/`}>How {data.name} works</a>
-              {data.live && <a class="btn" href={data.live} target="_blank" rel="noopener"><Icon name="arrow-square-out" />Open the app<span class="sr"> (opens in a new tab)</span></a>}
+              {data.live && <a class="btn" href={data.live} {...away}><Icon name="arrow-square-out" />Open the app<span class="sr"> (opens in a new tab)</span></a>}
             </p>
             {data.liveNote && <p class="live-note">{data.liveNote}</p>}
           </div>
@@ -142,7 +142,8 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
   }
 </style>
 <style is:global>
-  .camera-panel { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 10; width: min(15rem, 44vw); padding: 0.6rem; background: var(--ink); color: var(--white); border: 4px solid var(--white); border-radius: 1rem; }
+  .camera-panel { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 10; width: min(15rem, 36vw); padding: 0.6rem; background: var(--ink); color: var(--white); border: 4px solid var(--white); border-radius: 1rem; }
+  .camera-panel video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .camera-panel canvas { display: block; width: 100%; border-radius: 0.5rem; background: #000; }
   .camera-panel p { margin: 0.6rem 0 0.5rem; font-size: 1rem; line-height: 1.25; min-height: 2.5em; }
   .camera-panel button { width: 100%; min-height: 2.75rem; border: 0; border-radius: 0.5rem; background: var(--white); color: var(--ink); font-weight: 700; cursor: pointer; }

@@ -6,7 +6,7 @@ import GestureDemo from '../../components/GestureDemo.astro';
 import MapDemo from '../../components/MapDemo.astro';
 import Contact from '../../components/Contact.astro';
 import { getProjects } from '../../lib/projects';
-import { profile } from '../../data/profile';
+import { away, profile } from '../../data/profile';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -22,7 +22,7 @@ const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#f
 ---
 <Base title={`${data.name}, by ${profile.name}`} description={data.summary} theme={theme}>
   <header class={`sign sign-${data.sign} top`}>
-    <nav aria-label="Site"><span><a href="/">{profile.name}</a> / {data.name}</span><a href={profile.cv}>Open CV</a></nav>
+    <nav aria-label="Site"><span><a href="/">{profile.name}</a> / {data.name}</span><a href={profile.cv} {...away}>Open CV</a></nav>
     <div class:list={['title', { split: data.demo === 'gesture' }]}>
       <div>
       <Icon name={data.icon} class="icon-lead" />
@@ -30,8 +30,8 @@ const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#f
       <p class="lede">{data.summary}</p>
       {(data.live || data.repo) && (
         <p class="actions">
-          {data.live && <a class="btn solid" href={data.live} target="_blank" rel="noopener"><Icon name="arrow-square-out" />Open the app<span class="sr"> (opens in a new tab)</span></a>}
-          {data.repo && <a class="btn" href={data.repo}>Read the code</a>}
+          {data.live && <a class="btn solid" href={data.live} {...away}><Icon name="arrow-square-out" />Open the app<span class="sr"> (opens in a new tab)</span></a>}
+          {data.repo && <a class="btn" href={data.repo} {...away}>Read the code</a>}
         </p>
       )}
       {data.liveNote && <p class="live-note">{data.liveNote}</p>}

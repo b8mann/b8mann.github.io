@@ -145,7 +145,7 @@ export function mountGestureDemo(root) {
     Object.assign(p, { pressed: false, pose: 0, away: 0, leaving: false });
     s.detector = new SwipeDetector(); p.detector = new PeaceDetector();
     light(null); fill(0); say(HINT[mode]);
-    draw(mode === 'swipe' ? place(PALM_UP, 0.5) : place(PEACE, 0.5));
+    draw(mode === 'swipe' ? place(PALM_UP, 0.5) : place(OPEN, 0.5));
   }));
 
   // Show one swipe the first time the demo is seen.
@@ -159,8 +159,13 @@ export function mountGestureDemo(root) {
   }
 
   const camera = $('camera');
-  if (!camera || !navigator.mediaDevices?.getUserMedia) return;
+  if (!camera) return;
   $('webcam').hidden = false;
+  if (!navigator.mediaDevices?.getUserMedia) { // common inside chat and social apps
+    camera.hidden = true;
+    $('camera-note').textContent = 'To try this with your own hand, open the page in Chrome or Safari. This browser does not allow cameras.';
+    return;
+  }
   let stop = null;
   camera.addEventListener('click', async () => {
     if (stop) return stop();
@@ -170,6 +175,7 @@ export function mountGestureDemo(root) {
       const { startCamera } = await import('./camera.js');
       stop = await startCamera({
         mode: () => mode,
+        onProgress: (part) => { camera.textContent = `Loading hand tracker… ${Math.round(part * 100)}%`; },
         onGesture: (g) => { act(g); say(DONE[g]); if (g !== 'pause') window.dispatchEvent(new CustomEvent(`sign:${g}`)); },
         onStop: () => { stop = null; camera.textContent = 'Use my webcam'; say('Webcam off.'); },
       });
@@ -179,7 +185,8 @@ export function mountGestureDemo(root) {
       camera.textContent = 'Use my webcam';
       say(error?.name === 'NotAllowedError' ? 'Webcam blocked. Allow it in your browser settings, or use the drawn hand.'
         : error?.name === 'NotFoundError' ? 'No webcam found. Use the drawn hand instead.'
-        : 'The hand tracker could not start. Use the drawn hand instead.');
+        : error?.name === 'NotReadableError' ? 'Another app is using the camera. Close it and try again.'
+        : `The hand tracker could not start (${error?.message || error?.name || 'unknown error'}).`);
     }
     camera.disabled = false;
   });
