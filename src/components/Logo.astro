@@ -1,0 +1,9 @@
+---
+// Shows public/logos/<name>.svg or .png when the file is there, and nothing when it is not.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+interface Props { name?: string; alt: string }
+const { name, alt } = Astro.props;
+const file = name && ['svg', 'png'].map((x) => `${name}.${x}`).find((f) => existsSync(join(process.cwd(), 'public/logos', f)));
+---
+{file && <img class="logo" src={`/logos/${file}`} alt={alt} />}

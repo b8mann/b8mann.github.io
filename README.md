@@ -1,0 +1,49 @@
+# b8mann.github.io
+
+Pratik Shah's portfolio. A static site built with Astro.
+
+## Run it
+
+Needs Node 24 (22.23.4 or later also works).
+
+    npm install
+    npm run dev
+
+`npm test` checks the gesture and distance logic. `npm run build` writes the site to `dist/`.
+
+## Add a project
+
+Add a Markdown file to `src/content/projects/`. The home page sign, the exit on the junction diagram and the project page are all made from it. `games-collection.md` is a starter: fill it in and delete its `draft: true` line.
+
+| Field | What it does |
+| --- | --- |
+| `order` | Position on the page, lowest first |
+| `sign` | `cobalt`, `orange`, `teal` or `pink` |
+| `icon` | Any [Phosphor](https://phosphoricons.com) icon name |
+| `label` | A few words for the junction sign |
+| `headline` | What it does or what you found, as one line |
+| `repo`, `live` | Optional links; each adds a button |
+| `video` | Optional, such as `/media/jedify.mp4` for a file in `public/media/` |
+
+Your details, experience and skills are in `src/data/profile.ts`. The CV is `public/Pratik-Shah-CV.pdf`.
+
+## Logos
+
+Put official files at `public/logos/nus.svg` and `public/logos/accenture.svg` (or `.png`) and they appear beside those entries. With no file, nothing shows. Get permission from the owner first; NUS handles requests at corporate.identity@nus.edu.sg.
+
+## Publish
+
+1. Create a public repository named `b8mann.github.io` and push this folder to `main`.
+2. In the repository, open Settings, then Pages, and set Source to GitHub Actions.
+
+Each push to `main` tests, builds and publishes the site.
+
+## Cafe Finder demo
+
+`src/lib/map-demo/` holds copies of the app's own modules (`notes`, `importers`, `categories`, `details`, `util`, `icons`, `map`, `labels`). Changes made for this site are noted at the top of `map.js`. `demo.js` wires them together and `sample.js` has the made-up places. The map loads only when a visitor scrolls near it, and nothing is fetched from other sites.
+
+`singapore.json` is simplified from two sources: the coastline from data.gov.sg via github.com/yinshanyang/singapore, and rail lines and stations from github.com/cheeaun/sgraildata (Open Database License). Keep the credit shown on the map.
+
+## Webcam mode
+
+The hand tracker (MediaPipe) runs in the browser and loads only after a visitor turns it on. The content security policy in `src/layouts/Base.astro` allows connections to this site only, which also blocks MediaPipe's usage logging. The hand model in `public/models/` is Google's Hand Landmarker, Apache License 2.0.

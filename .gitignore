@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# copied from node_modules by scripts/copy-hand-tracker.mjs
+public/mediapipe/

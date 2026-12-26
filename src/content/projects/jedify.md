@@ -1,0 +1,46 @@
+---
+name: JediFy
+order: 1
+sign: cobalt
+icon: hand-waving
+label: Hands-free music control
+headline: Skip a song without touching your phone
+summary: "Jedi + Spotify: move your music without touching it. An Android app for motorcyclists that skips the track when you swipe a hand past the phone, or hold up a sideways peace sign."
+status: Prototype. Not road-tested.
+stack: [Kotlin, CameraX, MediaPipe, Android media sessions]
+demo: gesture
+---
+
+## The name is the idea
+
+JediFy is Jedi plus Spotify. A Jedi raises a hand and something across the room moves. JediFy does the same to a playlist: raise a hand, and the song changes.
+
+That sets the rule for the whole app. If a ride needs you to touch the screen, the app has failed. The gesture has to work from the handlebar, and it has to be deliberate, because a hand moving near a phone is usually just a hand.
+
+## The problem
+
+A phone on a handlebar mount is showing Waze. The rider is wearing gloves and wants the next song. Touching the screen is the wrong answer.
+
+## How it works
+
+The front camera finds 21 points on the hand, on the phone itself. There are two ways to control the music, and the rider picks one.
+
+**Swipe.** Move a hand right for the next song or left for the previous one. Hold an open palm still to pause. The palm has to cross at least 15% of the view within 700 ms, mostly sideways and without doubling back. Up-and-down movement and jitter are ignored.
+
+**Peace sign.** Hold a sideways peace sign for 600 ms to skip. A few geometric checks look for two fingers extended and spread, two folded, and the hand lying flat. If tracking drops out or the hand drifts, the clock restarts.
+
+After either one fires, the hand has to leave the view before it can fire again, so one gesture never skips two songs.
+
+The camera is not always on. It opens for the first 20 seconds of a track, and only while Waze is in front and music is playing. After that, covering the proximity sensor twice wakes it for 8 seconds.
+
+## What failed
+
+In the first trial on a phone, swipes at speed were missed. Version 0.2 added calibration, which learns a rider's own swipe from ten repetitions of each gesture, and handled faster ones. Version 0.3 added the peace sign and made it the app's starting mode. Swipes are still there to switch back to.
+
+## What is still unproven
+
+37 unit tests cover the detectors, the camera timing and the updater. They say nothing about a real ride. Gloves, rain, sunlight and battery use have not been measured, and the hand model was not trained on motorcycle gloves.
+
+## Next
+
+Version 0.3 can record short training clips to the rider's own Google Drive. Once labelled, they can show whether the geometric rule is good enough with gloves on, or whether it needs a trained model.

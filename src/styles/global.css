@@ -1,0 +1,117 @@
+:root {
+  --ink: #14171a;
+  --white: #fff;
+  --yellow: #ffd21f;
+  /* Project colours. Each needs an -on colour for its text. */
+  --cobalt: #1f4bd8;
+  --cobalt-on: var(--white);
+  --orange: #ff8a4c;
+  --orange-on: var(--ink);
+  --teal: #006f62;
+  --teal-on: var(--white);
+  --pink: #ffa3c7;
+  --pink-on: var(--ink);
+  /* Type */
+  --text-face: Barlow, system-ui, sans-serif;
+  --display-face: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.005em;
+  --display-leading: 0.95;
+  --display-scale: 1.28;
+  --gutter: clamp(1.75rem, 6vw, 6rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--white); }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--white);
+  font: 400 1.125rem/1.55 var(--text-face);
+  accent-color: var(--yellow);
+  overflow-x: clip;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, .display { font-family: var(--display-face); font-weight: var(--display-weight); line-height: var(--display-leading); letter-spacing: var(--display-tracking); text-wrap: balance; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 0.09em; }
+a:hover { text-decoration-thickness: 0.16em; }
+button, input { font: inherit; color: inherit; }
+::selection { background: var(--yellow); color: var(--ink); }
+:focus-visible { outline: 4px solid var(--yellow); outline-offset: 4px; border-radius: 4px; }
+:is(.sign-plain, .sign-orange, .sign-pink, .on-white) :focus-visible { outline-color: var(--ink); }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 20; padding: 0.6rem 1rem; background: var(--yellow); color: var(--ink); }
+.skip:focus { top: 1rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A sign: one colour, edge to edge, with the inset border road signs have. */
+.sign {
+  position: relative;
+  overflow: clip;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding: clamp(3.5rem, 9vh, 6.5rem) var(--gutter);
+  background: var(--field);
+  color: var(--on);
+}
+.sign::before {
+  content: '';
+  position: absolute;
+  inset: clamp(0.5rem, 1.1vw, 1rem);
+  border: clamp(3px, 0.4vw, 6px) solid currentColor;
+  border-radius: clamp(1.25rem, 2.4vw, 2.25rem);
+  pointer-events: none;
+}
+.sign > * { position: relative; }
+.sign-plain { --field: var(--white); --on: var(--ink); }
+.sign-dark { --field: var(--ink); --on: var(--white); }
+.sign-cobalt { --field: var(--cobalt); --on: var(--cobalt-on); }
+.sign-orange { --field: var(--orange); --on: var(--orange-on); }
+.sign-teal { --field: var(--teal); --on: var(--teal-on); }
+.sign-pink { --field: var(--pink); --on: var(--pink-on); }
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+}
+.headline { font-size: calc(clamp(2.4rem, 4.8vw, 4.5rem) * var(--display-scale)); }
+.lede { max-width: 34rem; margin-top: 1.9rem; font-size: clamp(1.125rem, 1.45vw, 1.35rem); line-height: 1.45; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.4rem 0.6rem;
+  border: 3px solid currentColor;
+  border-radius: 0.8rem;
+  background: transparent;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s;
+}
+.icon { display: inline-flex; flex: none; line-height: 1; }
+.icon svg { display: block; }
+.btn .icon { font-size: 1.35em; margin: -0.3em 0 -0.15em -0.2em; }
+.btn:hover { background: var(--on); color: var(--field); border-color: var(--on); }
+.btn.solid { background: var(--on); color: var(--field); border-color: var(--on); }
+.btn.solid:hover { background: var(--yellow); color: var(--yellow-on, #14171a); border-color: var(--yellow); }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+
+@media (max-width: 56rem) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

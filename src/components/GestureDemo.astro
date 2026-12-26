@@ -1,0 +1,77 @@
+---
+import { upright, OPEN, place, handPaths, VIEW } from '../lib/hand.js';
+interface Props { webcam?: boolean }
+const { webcam = true } = Astro.props;
+const hand = handPaths(place(upright(OPEN), 0.5));
+---
+<div class="demo" data-gesture data-mode="swipe">
+  <div class="modes" role="group" aria-label="Gesture">
+    <button type="button" data-pick="swipe" aria-pressed="true">Swipe</button>
+    <button type="button" data-pick="peace" aria-pressed="false">Peace sign</button>
+  </div>
+  <svg data-stage data-app viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label="What the camera sees: a hand drawn from the 21 points the app tracks">
+    <g class="ways">
+      <path data-way="previous" d="M20 42l-9 8 9 8" /><path data-way="next" d={`M${VIEW.w - 20} 42l9 8-9 8`} />
+    </g>
+    <g data-hand>
+      <path class="edge" data-palm d={hand.palm} />
+      {hand.fingers.map((d) => <path class="edge" data-edge d={d} />)}
+      <path class="palm" data-palm d={hand.palm} />
+      {hand.fingers.map((d) => <g><path class="gap" data-finger d={d} /><path class="bone" data-finger d={d} /></g>)}
+    </g>
+  </svg>
+  <div class="deck">
+    <p class="track"><span data-playing>Playing</span>: <strong data-track>sample track 1</strong></p>
+    <div class="bar" aria-hidden="true"><span data-bar></span></div>
+    <p class="status" data-status role="status">Drag the hand left or right. Hold it still to pause.</p>
+    <div class="buttons" data-for="swipe">
+      <button class="btn solid" type="button" data-swipe="previous">Swipe left</button>
+      <button class="btn solid" type="button" data-swipe="next">Swipe right</button>
+    </div>
+    <div class="buttons" data-for="peace">
+      <button class="btn solid" type="button" data-hold>Hold the pose</button>
+    </div>
+    {webcam && (
+      <div data-webcam hidden>
+        <button class="btn" type="button" data-camera>Use my webcam</button>
+        <p class="note" data-camera-note>Your hand then moves you around this page: next goes to the next sign, previous goes back. Video stays in your browser. The hand tracker is about a 22&nbsp;MB download.</p>
+      </div>
+    )}
+  </div>
+</div>
+<script>
+  import { mountGestureDemo } from '../lib/gesture-demo.js';
+  document.querySelectorAll<HTMLElement>('[data-gesture]').forEach(mountGestureDemo);
+</script>
+<style>
+  .demo { display: grid; gap: 1.1rem; width: 100%; max-width: 40rem; margin-inline: auto; }
+  /* The hand can fly over these, so they stay still beneath it. */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; border: 3px solid currentColor; border-radius: 0.8rem; overflow: hidden; }
+  .modes button { min-height: 2.9rem; border: 0; background: none; font-weight: 700; cursor: pointer; }
+  .modes button[aria-pressed='true'] { background: var(--on); color: var(--field); }
+  .modes button:focus-visible { outline-offset: -7px; }
+  svg { display: block; position: relative; z-index: 2; width: 100%; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  [data-mode='swipe'] svg { cursor: grab; }
+  [data-mode='swipe'] svg:active { cursor: grabbing; }
+  .ways { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+  .ways path { transition: stroke 0.15s; }
+  .ways path.on { stroke: var(--yellow); }
+  .ways:has(.on) { opacity: 1; }
+  [data-mode='peace'] .ways { display: none; }
+  .palm { fill: currentColor; stroke: currentColor; stroke-width: 7; stroke-linejoin: round; }
+  /* Keeps the hand readable when it passes over text. */
+  .edge { fill: var(--field); stroke: var(--field); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+  .edge[data-edge] { fill: none; }
+  .bone, .gap { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .bone { stroke: currentColor; stroke-width: 7; }
+  .gap { stroke: var(--field); stroke-width: 9.8; }
+  .track { font-size: 1.35rem; }
+  .bar { height: 1rem; margin: 0.6rem 0; border: 3px solid currentColor; border-radius: 0.5rem; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
+  .status { min-height: 1.55em; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.9rem; }
+  [data-mode='swipe'] [data-for='peace'], [data-mode='peace'] [data-for='swipe'] { display: none; }
+  [data-hold] { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  [data-webcam] { margin-top: 0.75rem; }
+  .note { margin-top: 0.75rem; font-size: 1rem; line-height: 1.4; }
+</style>

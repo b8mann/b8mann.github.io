@@ -1,0 +1,85 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import GestureDemo from '../../components/GestureDemo.astro';
+import MapDemo from '../../components/MapDemo.astro';
+import Contact from '../../components/Contact.astro';
+import { getProjects } from '../../lib/projects';
+import { profile } from '../../data/profile';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : null },
+  }));
+}
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#ffa3c7' }[data.sign];
+---
+<Base title={`${data.name}, by ${profile.name}`} description={data.summary} theme={theme}>
+  <header class={`sign sign-${data.sign} top`}>
+    <nav aria-label="Site"><span><a href="/">{profile.name}</a> / {data.name}</span><a href={profile.cv}>Open CV</a></nav>
+    <div class:list={['title', { split: data.demo === 'gesture' }]}>
+      <div>
+      <Icon name={data.icon} class="icon-lead" />
+      <h1 class="headline">{data.headline}</h1>
+      <p class="lede">{data.summary}</p>
+      {(data.live || data.repo) && (
+        <p class="actions">
+          {data.live && <a class="btn solid" href={data.live}><Icon name="arrow-square-out" />Open the app</a>}
+          {data.repo && <a class="btn" href={data.repo}>Read the code</a>}
+        </p>
+      )}
+      {data.liveNote && <p class="live-note">{data.liveNote}</p>}
+      </div>
+      {data.demo === 'gesture' && <GestureDemo webcam={false} />}
+    </div>
+  </header>
+  <main id="main" class="on-white">
+    {data.video && <video controls playsinline preload="metadata" src={data.video}></video>}
+    {data.demo === 'map' && <div class="demo-wrap"><MapDemo /></div>}
+    <div class="body">
+      <dl>
+        <div><dt>Status</dt><dd>{data.status}</dd></div>
+        <div><dt>Built with</dt><dd>{data.stack.join(', ')}</dd></div>
+      </dl>
+      <article><Content /></article>
+    </div>
+  </main>
+  {next && (
+    <a class={`next sign-${next.data.sign}`} href={`/projects/${next.id}/`}>
+      <span>Next project</span><strong class="display">{next.data.name}</strong>
+      <svg viewBox="0 0 80 40" aria-hidden="true"><path d="M0 14h46V2l32 18-32 18V26H0z" fill="currentColor" /></svg>
+    </a>
+  )}
+  <Contact />
+</Base>
+<style>
+  .top { min-height: 78svh; align-content: space-between; gap: 3rem; }
+  nav, .title { width: 100%; max-width: 84rem; margin-inline: auto; }
+  nav { display: flex; justify-content: space-between; font-weight: 700; }
+  nav a { display: inline-block; padding-block: 0.6rem; }
+  .title :global(.icon-lead) { margin: 0 0 0.75rem -0.08em; font-size: clamp(4rem, 8vw, 7rem); }
+  .title.split.split h1 { font-size: calc(clamp(2.6rem, 5vw, 4.6rem) * var(--display-scale)); }
+  .title h1 { max-width: 16ch; font-size: calc(clamp(2.6rem, 6.4vw, 5.75rem) * var(--display-scale)); }
+  main { padding: clamp(3rem, 8vw, 6rem) var(--gutter); }
+  video { display: block; width: 100%; max-width: 84rem; margin: 0 auto 4rem; border-radius: 1rem; background: var(--ink); }
+  .demo-wrap { max-width: 84rem; margin: 0 auto clamp(3rem, 7vw, 5.5rem); }
+  .live-note { margin-top: 0.9rem; }
+  .body { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 42rem); gap: clamp(2rem, 6vw, 6rem); max-width: 84rem; margin-inline: auto; }
+  dl { display: grid; gap: 1.25rem; align-content: start; }
+  dt { font-weight: 800; }
+  article { font-size: 1.2rem; }
+  article :global(h2) { margin: 3.25rem 0 0.9rem; font-size: clamp(1.75rem, 2.8vw, 2.4rem); }
+  article :global(h2:first-child) { margin-top: 0; }
+  article :global(p + p) { margin-top: 1.1rem; }
+  .next { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 2rem; padding: 2.5rem var(--gutter); background: var(--field); color: var(--on); text-decoration: none; }
+  .next strong { grid-column: 1; font-size: calc(clamp(2rem, 5vw, 4rem) * var(--display-scale)); }
+  .next svg { grid-column: 2; grid-row: 1 / 3; width: clamp(4rem, 9vw, 7rem); transition: translate 0.5s var(--ease); }
+  .next:hover svg { translate: 0.75rem 0; }
+  @media (max-width: 56rem) { .body { grid-template-columns: minmax(0, 1fr); } }
+</style>

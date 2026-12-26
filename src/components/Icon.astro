@@ -1,0 +1,10 @@
+---
+// Phosphor Icons, fill weight (MIT licence): https://phosphoricons.com
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+interface Props { name: string; class?: string }
+const { name, class: cls } = Astro.props;
+const file = join(process.cwd(), 'node_modules/@phosphor-icons/core/assets/fill', `${name}-fill.svg`);
+const svg = readFileSync(file, 'utf8').replace('<svg', '<svg aria-hidden="true" width="1em" height="1em"');
+---
+<span class:list={['icon', cls]} set:html={svg} />
