@@ -14,6 +14,8 @@ const projects = defineCollection({
     summary: z.string(),
     status: z.string(),
     stack: z.array(z.string()),
+    // The technical summary on the home page. Two short lines, read at a glance.
+    glance: z.object({ what: z.string(), method: z.string() }),
     demo: z.enum(['gesture', 'map', 'solver']).optional(),
     repo: z.url().optional(),
     live: z.url().optional(),

@@ -7,6 +7,9 @@ headline: Forty saved cafes and no idea where to eat?
 summary: "Cafe Finder turns the messy list in your notes or chats into a map, and finds the closest place that is open."
 status: Working app
 stack: [JavaScript modules, MapLibre GL, Firebase, Cloudflare Pages]
+glance:
+  what: "Full-stack map app with shared lists"
+  method: "A rule-based parser turns notes, chats and spreadsheets into places. Search filters by opening hours and ranks by distance."
 demo: map
 live: https://kool-kafe-klub.pages.dev
 liveNote: The app needs a Google sign-in. The demo here does not.

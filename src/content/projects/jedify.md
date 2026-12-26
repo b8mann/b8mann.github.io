@@ -7,6 +7,9 @@ headline: Gloves on, wrong song playing?
 summary: "JediFy (Jedi + Spotify) skips it when you swipe a hand past the phone, or hold up a sideways peace sign. An Android app for motorcyclists, so nobody has to touch a screen."
 status: Prototype. Not road-tested.
 stack: [Kotlin, CameraX, MediaPipe, Android media sessions]
+glance:
+  what: "Real-time computer vision app for Android"
+  method: "A MediaPipe neural network tracks 21 hand points on the phone. Geometry and timing rules turn them into gestures."
 demo: gesture
 ---
 
@@ -40,7 +43,7 @@ Version 0.3 added the peace sign and made it the app's starting mode. Swipes are
 
 ## What is still unproven
 
-43 unit tests cover the detectors, the camera timing and the updater. They say nothing about a real ride. Gloves, rain, sunlight and battery use have not been measured, and the hand model was not trained on motorcycle gloves.
+67 unit tests cover the detectors, the camera timing, the display and the updater. They say nothing about a real ride. Gloves, rain, sunlight and battery use have not been measured, and the hand model was not trained on motorcycle gloves.
 
 ## Next
 

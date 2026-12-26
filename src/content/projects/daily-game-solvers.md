@@ -7,6 +7,9 @@ headline: Hooked on daily puzzles?
 summary: "So am I. Daily Game Solvers grew out of the games I play every day: I started writing code to solve them, and kept adding more. It now covers five, and shows the reason for every move. Claude built the interface."
 status: Prototype. Live to try.
 stack: [JavaScript modules, Web Workers, Python for the first versions, GitHub Pages]
+glance:
+  what: "Search and logical reasoning for five games"
+  method: "Clues by Sam: propositional logic with DPLL search. Wordle: look-ahead search, 3.59 guesses on average. Sudoku: backtracking."
 demo: solver
 repo: https://github.com/b8mann/daily-game-solvers
 live: https://b8mann.github.io/daily-game-solvers/

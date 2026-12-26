@@ -22,6 +22,8 @@ Add a Markdown file to `src/content/projects/`. The panel at the top of the home
 | `icon` | Any [Phosphor](https://phosphoricons.com) icon name |
 | `headline` | The everyday problem it solves, as a short question |
 | `summary` | The answer: what the project does about it |
+| `glance` | The technical summary on the home page: `what` it is and its `method`, one or two short lines each |
+| `stack` | Tools it is built with, also shown in that summary |
 | `demo` | Optional: `gesture`, `map` or `solver` |
 | `repo`, `live` | Optional links; each adds a button |
 | `video` | Optional, such as `/media/jedify.mp4` for a file in `public/media/` |
