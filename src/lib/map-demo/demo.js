@@ -8,8 +8,8 @@ import { openFor, clock } from './details.js';
 import { distanceMeters, formatDistance, formatScore, h } from './util.js';
 import { readPlaces } from './read.js';
 
-// The whole island, so its coast is the edge of the map.
-const ISLAND = [[103.6, 1.2], [104.092, 1.472]];
+// Most of the island: near enough to tell the pins apart, with the south coast still in view.
+const ISLAND = [[103.665, 1.22], [104.032, 1.45]];
 // The score is shown on its own, so leave it out of the note.
 const noteOnly = (p) => p.note.replace(/^\d{1,2}(\.\d)?\s*\/\s*(5|10)(\.\s*)?/, '');
 
