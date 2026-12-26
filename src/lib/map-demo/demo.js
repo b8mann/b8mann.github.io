@@ -140,7 +140,7 @@ export async function mountMapDemo(root) {
     note.value = SAMPLES[b.dataset.sample];
     note.scrollTop = 0;
     reread();
-    if (read.places.length) map?.raw.fitBounds(ISLAND, { padding: 8, duration: 500 });
+    if (read.places.length) map?.raw.fitBounds(ISLAND, { padding: { top: 8, bottom: 8, left: 14, right: 22 }, duration: 500 });
   }));
   root.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => {
     root.dataset.view = b.dataset.show;
@@ -173,7 +173,7 @@ export async function mountMapDemo(root) {
     me.on('drag', () => { frame ||= requestAnimationFrame(() => { frame = 0; const at = me.getLngLat(); state.me = { lat: at.lat, lng: at.lng }; renderList(); }); });
     msg.hidden = true;
     renderList();
-    map.raw.fitBounds(ISLAND, { padding: 8, duration: 0 });
+    map.raw.fitBounds(ISLAND, { padding: { top: 8, bottom: 8, left: 14, right: 22 }, duration: 0 });
   } catch (error) {
     console.warn(error);
     map = null;
