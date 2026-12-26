@@ -11,7 +11,7 @@ export const profile = {
   github: 'https://github.com/b8mann',
   cv: '/Pratik-Shah-CV.pdf',
   intro:
-    'Master of Computing student at NUS, moving into AI engineering. Before that, three years building banking and government systems at Accenture.',
+    'Master of Computing student at NUS. Before that, three years building banking and government backend systems at Accenture.',
 };
 
 export const experience = [
