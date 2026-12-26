@@ -33,12 +33,12 @@ function map(el, { W, H }) {
       const f = add(col, name);
       // Half a pixel over, so no line of the page shows through a flat fold.
       f.style.cssText = `width:${pw + 0.6}px;height:${ph + 0.6}px;top:${r * ph}px`;
-      if (name === 'face') { f.style.backgroundSize = `${tile}px`; f.style.backgroundPosition = `${(W - tile) / 2 - c * pw}px ${-r * ph}px`; }
+      if (name === 'face') { f.shade = add(f, 'shade'); f.style.backgroundSize = `${tile}px`; f.style.backgroundPosition = `${(W - tile) / 2 - c * pw}px ${-r * ph}px`; }
       return f;
     })) };
   });
   return { draw(p) {
-    const rise = span(p, 0, 0.36), wide = Math.PI * (1 - span(p, 0.24, 0.76)), drop = 180 * (1 - span(p, 0.52, 0.98));
+    const rise = span(p, -0.12, 0.34), wide = Math.PI * (1 - span(p, 0.12, 0.68)), drop = 180 * (1 - span(p, 0.42, 0.98));
     dim.style.opacity = 0.35 * rise;
     let x = 0, z = 0, lo = 0, hi = 0;
     parts.forEach(({ col, faces }, c) => {
@@ -50,10 +50,9 @@ function map(el, { W, H }) {
         const fall = r ? -drop : 0, behind = r ? -(drop / 180) : 0;
         front.style.transform = `translateZ(${behind}px) rotateX(${fall}deg)`;
         back.style.transform = `translateZ(${behind - 0.2}px) rotateX(${fall}deg) rotateY(180deg)`;
-        front.style.setProperty('--shade', (0.3 * Math.abs(Math.sin(turn)) + (r ? 0.3 * Math.sin((drop * Math.PI) / 180) : 0)).toFixed(3));
+        front.shade.style.opacity = (0.3 * Math.abs(Math.sin(turn)) + (r ? 0.3 * Math.sin((drop * Math.PI) / 180) : 0)).toFixed(3);
       });
     });
-    sheet.style.setProperty('--edge', (0.16 * (1 - span(p, 0.8, 1))).toFixed(3));
     const y = mix(H * 1.05, (ph / 2) * (drop / 180), rise);
     sheet.style.transform = `translate3d(${W / 2 - (lo + hi) / 2}px,${y}px,0) rotate(${(1 - span(p, 0.1, 0.7)) * -7}deg)`;
   } };
@@ -62,18 +61,26 @@ function map(el, { W, H }) {
 // The dunes and suns as they are drawn in suns.webp, 1920 by 900.
 const DUNES = [[800, 5, 0.4, 13], [828, 4, 2.2, 14], [862, 3.2, 4.4, 12]];
 const DUNE_COLOURS = ['#2b57dc', '#1f48c8', '#183aaa'];
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const duneAt = (k, u) => { const [y, f, ph, am] = DUNES[k]; return y - am * Math.sin(u * f + ph) - am * 0.35 * Math.sin(u * f * 2.3 + ph * 2); };
 function desert(W, H) {
   const s = Math.max(W, 120 * rem()) / 1920, left = W <= 56 * rem() ? -11 * rem() : 0;
   return { s, x: (v) => left + v * s, y: (v) => H - (900 - v) * s, back: (px) => (px - left) / (1920 * s) };
 }
 
-/** Experience to JediFy: the map's contour lines flatten and settle into the dunes. */
+// The same dunes seen from close up, filling the lower half of the screen: height, sway, phase and crest.
+const NEAR_DUNES = [[0.6, 0.05, 3.9, 0.62], [0.72, 0.055, 0.9, 0.3], [0.87, 0.05, 3.3, 0.78]];
+const NEAR_COLOURS = ['#3f74ee', '#2a59d6', '#1a3fb4'];
+
+/** Experience to JediFy: the map's contour lines fall and lie along the dunes, two suns rise, and the view draws back. */
 function dunes(el, { W, H, from, to, fromH, toH }) {
   const paper = ground(el, from, fromH, H - fromH), sky = add(el, 'sky');
-  sky.style.background = 'linear-gradient(#1f4bd8 35%, #4676f0)';
-  const g = canvas(el, W, H), end = ground(el, to, toH), d = desert(W, H), next = random(3);
-  const tile = 60 * rem(), k = tile / 900, x0 = (W - tile) / 2, y0 = H - fromH;
+  sky.style.background = 'linear-gradient(#1f4bd8 20%, #5b8bfa 72%)';
+  const deep = add(el, 'deep'), g = canvas(el, W, H), end = ground(el, to, toH), d = desert(W, H), next = random(3);
+  deep.style.background = 'linear-gradient(#1f4bd8 35%, #4676f0)';
+  const tile = 60 * rem(), k = tile / 900, x0 = (W - tile) / 2, y0 = H - fromH, step = W < 700 ? 8 : 14;
+  const near = (i, x) => { const [y, sway, ph] = NEAR_DUNES[i], u = (x / W) * (W < 700 ? 4.4 : 6.6); return H * (y - sway * Math.sin(u + ph) - sway * 0.3 * Math.sin(u * 2.1 + ph * 1.7)); };
+  const real = (i, x) => d.y(duneAt(i, d.back(x))) + toH - H;
   const lines = [];
   for (let ty = Math.floor(-y0 / tile) * tile + y0; ty < H; ty += tile) for (let tx = x0 - Math.ceil(x0 / tile) * tile; tx < W; tx += tile) {
     for (const [big, ...pts] of contours) {
@@ -81,45 +88,62 @@ function dunes(el, { W, H, from, to, fromH, toH }) {
       let top = Infinity, low = -Infinity, l = Infinity, r = -Infinity;
       for (let i = 0; i < pts.length; i += 2) {
         const x = tx + pts[i] * k, y = ty + pts[i + 1] * k;
-        q.push(x, y); top = Math.min(top, y); low = Math.max(low, y); l = Math.min(l, x); r = Math.max(r, x);
+        q.push([x, y]); top = Math.min(top, y); low = Math.max(low, y); l = Math.min(l, x); r = Math.max(r, x);
       }
       if (low < 0 || top > H || r < 0 || l > W) continue;
-      const dune = Math.floor(next() * 3), under = next() ** 2 * 26 * d.s;
-      for (let i = 0; i < q.length; i += 2) q[i + 1] = [q[i + 1], d.y(duneAt(dune, d.back(q[i]))) + under];
-      lines.push({ big, q, wait: 0.16 * (1 - clamp((top + low) / 2 / H)) + next() * 0.06 });
+      // The lowest lines land first, on the nearest dune.
+      const height = clamp(1 - (top + low) / 2 / H), dune = Math.min(2, Math.floor((1 - height) * 2.2 + next() * 0.9));
+      lines.push({ big, dune, wait: height * 0.12, above: near(dune, (l + r) / 2) - (top + low) / 2, q: q.map(([x, y]) => [x, y, near(dune, x)]) });
     }
   }
+  const suns = [[330, 745, 50, '#e2ebff', W < 700 ? 0.4 : 0.36, 0.47, W < 700 ? 0.15 : 0.085, 0], [432, 778, 30, '#b0c8ff', W < 700 ? 0.68 : 0.49, 0.545, W < 700 ? 0.085 : 0.05, 0.05]];
   return { draw(p) {
-    paper.style.opacity = span(p, 0, 0.22);
-    sky.style.opacity = span(p, 0.3, 0.68);
-    end.style.opacity = span(p, 0.9, 1);
+    // The view draws back to where the sign has its dunes while the words come in.
+    const back = span(p, 0.6, 0.97);
+    paper.style.opacity = span(p, 0, 0.14);
+    sky.style.opacity = span(p, 0.14, 0.4);
+    deep.style.opacity = back;
+    end.style.opacity = span(p, 0.93, 1);
     g.clearRect(0, 0, W, H);
-    // A sign taller than the screen has its dunes further down.
-    g.save(); g.translate(0, (toH - H) * span(p, 0.7, 0.92));
-    // The suns come up behind the dunes.
-    const up = span(p, 0.5, 0.88), sunk = (1 - up) * 190 * d.s;
-    if (up > 0) for (const [x, y, r, c] of [[330, 745, 50, '#e2ebff'], [432, 778, 30, '#b0c8ff']]) {
-      g.fillStyle = c; g.globalAlpha = up; g.beginPath(); g.arc(d.x(x), d.y(y) + sunk, r * d.s, 0, 7); g.fill();
+    for (const [x, y, r, colour, nx, ny, nr, late] of suns) {
+      const up = span(p, 0.36 + late, 0.6 + late);
+      if (!up) continue;
+      const sx = mix(nx * W, d.x(x), back), sy = mix(ny * H + (1 - up) * H * 0.42, d.y(y) + toH - H, back), sr = mix(nr * W, r * d.s, back);
+      g.fillStyle = '#fff'; g.globalAlpha = 0.1; g.beginPath(); g.arc(sx, sy, sr * 1.45, 0, 7); g.fill();
+      g.fillStyle = colour; g.globalAlpha = 1; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill();
     }
-    const sand = span(p, 0.5, 0.8);
-    if (sand > 0) DUNE_COLOURS.forEach((c, i) => {
-      g.fillStyle = c; g.globalAlpha = sand; g.beginPath(); g.moveTo(0, H * 2);
-      for (let x = 0; x <= W + 12; x += 12) g.lineTo(x, d.y(duneAt(i, d.back(x))));
-      g.lineTo(W + 12, H * 2); g.fill();
+    NEAR_DUNES.forEach(([, , , crest], i) => {
+      const up = span(p, 0.16 + i * 0.04, 0.4 + i * 0.03);
+      if (!up) return;
+      const drop = (1 - up) * H * 0.55, at = (x) => mix(near(i, x) + drop, real(i, x), back), floor = H + 20;
+      g.fillStyle = mixColour(rgb(NEAR_COLOURS[i]), rgb(DUNE_COLOURS[i]), back);
+      g.beginPath(); g.moveTo(-step, floor);
+      for (let x = -step; x <= W + step; x += step) g.lineTo(x, at(x));
+      g.lineTo(W + step, floor); g.fill();
+      // The side of the dune away from the suns.
+      const cx = crest * W, cy = at(cx), tall = H * 0.32;
+      g.fillStyle = '#0d2c93'; g.globalAlpha = 0.2 * (1 - back);
+      g.beginPath(); g.moveTo(cx, cy);
+      for (let x = cx; x <= W + step; x += step) g.lineTo(x, at(x));
+      g.lineTo(W + step, floor); g.lineTo(cx - W * 0.1, floor);
+      g.bezierCurveTo(cx + W * 0.16, cy + tall * 0.75, cx - W * 0.12, cy + tall * 0.4, cx, cy); g.fill();
+      g.globalAlpha = 1;
     });
-    const colour = mixColour([205, 215, 222], [140, 172, 255], span(p, 0.25, 0.6)), show = span(p, 0.1, 0.26);
-    g.strokeStyle = colour; g.lineJoin = 'round';
+    // Every other line of the map fades; the bold ones make the trip.
+    g.lineJoin = 'round'; g.strokeStyle = mixColour([178, 192, 203], [225, 234, 255], span(p, 0.14, 0.34));
     for (const heavy of [0, 1]) {
-      g.globalAlpha = show * (heavy ? 0.95 : 0.5) * (1 - 0.75 * span(p, 0.78, 1)); g.lineWidth = heavy ? 1.6 : 1; g.beginPath();
-      for (const { big, q, wait } of lines) {
+      const alpha = span(p, 0.04, 0.14) * (heavy ? 1 - span(p, 0.52, 0.72) : 0.6 * (1 - span(p, 0.14, 0.26)));
+      if (!alpha) continue;
+      g.globalAlpha = alpha; g.lineWidth = heavy ? 2 : 1; g.beginPath();
+      for (const { big, q, wait, above } of lines) {
         if (big !== heavy) continue;
-        const e = span(p, 0.24 + wait, 0.62 + wait);
-        g.moveTo(q[0], mix(q[1][0], q[1][1], e));
-        for (let i = 2; i < q.length; i += 2) g.lineTo(q[i], mix(q[i + 1][0], q[i + 1][1], e));
+        // Each loop closes into the curve of its dune where it is, then comes down to lie on it.
+        const flat = heavy ? span(p, 0.12 + wait, 0.29 + wait) : 0, high = above * (1 - span(p, 0.2 + wait, 0.42 + wait));
+        q.forEach(([x, y, land], i) => g[i ? 'lineTo' : 'moveTo'](x, mix(y, land - high, flat)));
       }
       g.stroke();
     }
-    g.restore();
+    g.globalAlpha = 1;
   } };
 }
 
@@ -243,4 +267,4 @@ function night(el, { W, H, to, toH }) {
   } };
 }
 
-export const SCENES = [['map', map], ['dunes', dunes], ['sun', sun], ['crossword', crossword], ['snow', snow], ['night', night]];
+export const SCENES = [['map', map, { length: 0.6 }], ['dunes', dunes, { take: 0.62, over: true }], ['sun', sun], ['crossword', crossword], ['snow', snow], ['night', night]];

@@ -6,6 +6,7 @@ const TAKE = 0.74, SETTLED = 0.94;
 
 export function startTurns() {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = matchMedia('(pointer: coarse)');
   const root = document.documentElement;
   const signs = [...document.querySelectorAll('.sign[data-sign]')];
   if (still.matches || !CSS.supports('height', '1lvh') || signs.length !== SCENES.length + 1) return;
@@ -22,13 +23,14 @@ export function startTurns() {
   });
   root.classList.add('turns');
 
-  const turns = SCENES.map(([name, make], i) => {
+  const turns = SCENES.map(([name, make, { length = 1, take = TAKE, over = false } = {}], i) => {
     const el = document.createElement('div');
     el.className = `turn turn-${name}`;
     el.hidden = true;
     el.setAttribute('aria-hidden', 'true');
     document.body.append(el);
-    return { el, from: signs[i], to: signs[i + 1], stop: stops[i + 1], make, scene: null, shown: 0, near: false };
+    stops[i + 1].style.setProperty('--length', length);
+    return { el, from: signs[i], to: signs[i + 1], stop: stops[i + 1], make, length, take, over, scene: null, shown: 0, near: false };
   });
 
   const fade = (sign, value) => {
@@ -36,15 +38,17 @@ export function startTurns() {
     if (value < 1) sign.style.setProperty('--in', value.toFixed(3));
   };
   function show(t, p) {
-    const playing = p > 0.01 && p < TAKE;
+    // Some scenes carry on behind the new sign's words, and only then hand over the background.
+    const { take } = t, end = t.over ? SETTLED : take, playing = p > 0.01 && p < end;
     if (t.near && !t.scene) {
       t.scene = t.make(t.el, { W: root.clientWidth, H: innerHeight, from: t.from, to: t.to, fromH: t.from.offsetHeight, toH: t.to.offsetHeight });
     }
     t.el.hidden = !playing;
-    if (playing) t.scene?.draw(p / TAKE);
-    t.to.classList.toggle('waiting', t.near && p < TAKE);
-    t.to.classList.toggle('arriving', p >= TAKE && p < 1);
-    fade(t.to, p >= TAKE && p < SETTLED ? part(p, TAKE, SETTLED) : 1);
+    if (playing) t.scene?.draw(p / end);
+    t.to.classList.toggle('waiting', t.near && p < take);
+    t.to.classList.toggle('clear', t.over && p >= take && p < end);
+    t.to.classList.toggle('arriving', p >= take && p < 1);
+    fade(t.to, p >= take && p < SETTLED ? part(p, take, SETTLED) : 1);
   }
 
   let frame = 0;
@@ -55,11 +59,11 @@ export function startTurns() {
     signs.forEach((s, i) => s.classList.toggle('live', !!(near[i - 1] || near[i])));
     let again = false;
     turns.forEach((t, i) => {
-      const p = clamp(1 - tops[i] / H);
+      const p = clamp(1 - tops[i] / (H * t.length));
       if (!near[i] && !t.near) return;
       t.near = near[i];
-      // A wheel moves in steps; ease between them. The ends are exact.
-      t.shown = p <= 0 || p >= 1 || Math.abs(p - t.shown) > 0.35 ? p : t.shown + (p - t.shown) * 0.3;
+      // A wheel moves in steps; ease between them. A finger does not, so follow it exactly.
+      t.shown = touch.matches || p <= 0 || p >= 1 || Math.abs(p - t.shown) > 0.35 ? p : t.shown + (p - t.shown) * 0.3;
       if (Math.abs(p - t.shown) < 0.002) t.shown = p; else again = true;
       show(t, t.shown);
     });
@@ -101,8 +105,8 @@ export function startTurns() {
     if (i < 0 || !e.target.matches(':focus-visible')) return;
     requestAnimationFrame(() => {
       const H = innerHeight, top = (n) => stops[n]?.getBoundingClientRect().top ?? Infinity;
-      if (i > 0 && top(i) > H * 0.1 && top(i) < H * 1.4) scrollBy({ top: top(i), behavior: 'instant' });
-      else if (top(i + 1) < H * 0.7) scrollBy({ top: top(i + 1) - H, behavior: 'instant' });
+      if (i > 0 && top(i) > H * 0.05 && top(i) < H * 1.4) scrollBy({ top: top(i), behavior: 'instant' });
+      else if (turns[i] && top(i + 1) < H * turns[i].length * 0.7) scrollBy({ top: top(i + 1) - H * turns[i].length, behavior: 'instant' });
       else return;
       e.target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     });
