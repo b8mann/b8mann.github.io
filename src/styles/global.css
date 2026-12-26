@@ -65,12 +65,14 @@ button, input { font: inherit; color: inherit; }
 }
 .sign > * { position: relative; }
 
-/* Each section sits on something from its own story. The tiles repeat without a seam. */
-.sign-cobalt.sign { background: url('/textures/lane.webp') calc(50% - 1.7rem) 3rem / 1.9rem auto repeat-y, var(--field) url('/textures/asphalt.webp') center top / 56rem; }
-.sign-orange.sign { background: var(--field) url('/textures/gingham.webp') center top / 56rem; }
-.sign-teal.sign { background: url('/textures/words.webp') max(var(--gutter), 50vw - 42rem) 3.4rem / 13rem no-repeat, var(--field) url('/textures/squared.webp') center top / 56rem; }
+/* Each section sits on something from its own story. The papers repeat without a seam. */
+.sign-cobalt.sign { background: var(--field) url('/textures/suns.webp') left bottom / max(100%, 120rem) auto no-repeat; }
+.sign-orange.sign { background: var(--field) url('/textures/napkin.webp') center top / 56rem; }
+#daily-game-solvers { --words: url('/textures/words.webp'); }
+.sign-teal.sign { background: var(--words, none) max(var(--gutter), 50vw - 42rem) 3.4rem / 13rem no-repeat, var(--field) url('/textures/squared.webp') center top / 56rem; }
 @media (max-width: 56rem) {
-  .sign-cobalt.sign { background: var(--field) url('/textures/asphalt.webp') center top / 44rem; }
+  /* Room below the text for the suns. */
+  .sign-cobalt.sign { padding-bottom: 14rem; background-position: -11rem bottom; }
   .sign-teal.sign { background: var(--field) url('/textures/squared.webp') center top / 44rem; }
 }
 .sign-plain { --field: var(--white); --on: var(--ink); }

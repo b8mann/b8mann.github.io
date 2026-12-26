@@ -66,8 +66,10 @@ const hand = handPaths(place(upright(OPEN), 0.5));
   .bone { stroke: currentColor; stroke-width: 7; }
   .gap { stroke: var(--field); stroke-width: 9.8; }
   .track { font-size: 1.35rem; }
-  .bar { height: 1rem; margin: 0.6rem 0; border: 3px solid currentColor; border-radius: 0.5rem; overflow: hidden; }
-  .bar span { display: block; height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
+  /* The Jedi half of the name: the bar is a lightsaber, and the blade grows as a gesture registers. */
+  .bar { --hilt: 5.4rem; position: relative; height: 0.7rem; margin: 1.1rem 0 1.1rem var(--hilt); border-radius: 1rem; background: rgb(255 255 255 / 0.18); }
+  .bar::before { content: ''; position: absolute; right: 100%; top: 50%; width: var(--hilt); height: 1.25rem; translate: 0 -50%; border-radius: 0.25rem 0.15rem 0.15rem 0.25rem; background: linear-gradient(90deg, var(--ink) 0 0.5rem, #dfe6f2 0 0.8rem, var(--ink) 0 1.1rem, #dfe6f2 0 1.4rem, var(--ink) 0 1.7rem, #dfe6f2 0 2rem, var(--ink) 0 2.3rem, #dfe6f2 0 4.6rem, var(--ink) 0 5rem, #dfe6f2 0); }
+  .bar span { display: block; height: 100%; border-radius: 1rem; background: var(--white); box-shadow: 0 0 0.5rem 1px #bcd2ff, 0 0 1.4rem 0.3rem #7fa8ff; transform: scaleX(0); transform-origin: left; }
   .status { min-height: 1.55em; }
   .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.9rem; }
   [data-mode='swipe'] [data-for='peace'], [data-mode='peace'] [data-for='swipe'] { display: none; }

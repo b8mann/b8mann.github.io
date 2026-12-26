@@ -47,13 +47,13 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
   document.querySelectorAll('.map-app').forEach((el) => io.observe(el));
 </script>
 <style is:global>
-  /* Three things on a cafe table: a notepad, a menu and a paper map. */
+  /* Papers on a cafe napkin: a notepad, a list and a map cut out along the coast. */
   .map-app {
     --paper: #fffdf8; --ink-soft: #655a52; --rule: #e9ded2; --me: #1f6fd6; --ok: #12734a;
-    display: grid; grid-template-columns: 17rem 20rem minmax(0, 1fr); gap: 1rem; height: 38rem;
+    display: grid; grid-template-columns: 16rem 19rem minmax(0, 1fr); gap: 1rem; height: 36rem;
     color: var(--ink); font-size: 1rem; line-height: 1.4;
   }
-  .map-app > section, .map-app .map { overflow: hidden; border-radius: 0.6rem; background: var(--paper); box-shadow: 0 1px 2px rgb(90 35 5 / 0.25), 0 10px 24px -8px rgb(90 35 5 / 0.35); }
+  .map-app > section { overflow: hidden; border-radius: 0.6rem; background: var(--paper); box-shadow: 0 1px 2px rgb(90 35 5 / 0.25), 0 10px 24px -8px rgb(90 35 5 / 0.35); }
   .map-app > section { display: flex; flex-direction: column; min-height: 0; padding: 1.1rem 1.2rem; }
   .map-app h3 { font: var(--display-weight) 1.7rem/1 var(--display-face); }
   .map-app button { font: inherit; color: inherit; cursor: pointer; }
@@ -94,9 +94,11 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
   .map-app .far small { display: block; font-weight: 400; }
   .map-app .is-done { opacity: 0.6; }
   .map-app .empty { padding: 1.5rem 1.2rem; color: var(--ink-soft); }
-  .map-app .map { position: relative; min-width: 0; background: #d3e5e8; }
+  .map-app .map { position: relative; min-width: 0; }
   .map-app [data-map] { position: absolute; inset: 0; }
-  .map-app .hint, .map-app .map-msg { position: absolute; z-index: 2; left: 0.75rem; top: 0.75rem; max-width: calc(100% - 1.5rem); padding: 0.4rem 0.7rem; border-radius: 0.4rem; background: var(--paper); font-size: 0.95rem; pointer-events: none; }
+  /* The land has no frame. Where it runs off the side, it fades. */
+  .map-app .maplibregl-canvas { mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(transparent, #000 3%, #000 97%, transparent); mask-composite: intersect; }
+  .map-app .hint, .map-app .map-msg { position: absolute; z-index: 2; left: 0.75rem; top: 0.75rem; max-width: calc(100% - 1.5rem); font-size: 1rem; font-weight: 600; pointer-events: none; }
   .map-app .map-msg { top: 50%; left: 50%; translate: -50% -50%; }
   .map-app .map-msg[hidden] { display: none; }
 
@@ -124,8 +126,8 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
   .map-app .maplibregl-popup-close-button { color: var(--ink-soft); font-size: 20px; padding: 2px 9px; }
   .map-app .maplibregl-ctrl-group { background: var(--paper); border: 1px solid var(--rule); box-shadow: none; }
   .map-app .maplibregl-ctrl-group button + button { border-top-color: var(--rule); }
-  .map-app .maplibregl-ctrl-attrib { background: rgb(255 253 248 / 0.85); color: var(--ink-soft); font-size: 11px; }
-  .map-app .maplibregl-ctrl-attrib a { color: var(--ink-soft); }
+  .map-app .maplibregl-ctrl-attrib { background: none; color: var(--ink); font-size: 11px; }
+  .map-app .maplibregl-ctrl-attrib a { color: var(--ink); }
 
   /* Narrower: the map on top, then the note or the list. */
   @media (max-width: 72rem) {
@@ -141,5 +143,5 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
     .map-app .chips button { min-height: 2.75rem; }
     .map-app .types { margin-top: 0; }
   }
-  @media (max-width: 40rem) { .map-app { grid-template-rows: 19rem auto 29rem; } .map-app[data-view='note'] { grid-template-rows: 19rem auto 22rem; } }
+  @media (max-width: 40rem) { .map-app { grid-template-rows: 17rem auto 29rem; } .map-app[data-view='note'] { grid-template-rows: 17rem auto 22rem; } }
 </style>

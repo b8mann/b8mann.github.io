@@ -12,6 +12,8 @@ import { readPlaces } from './read.js';
 import { SAMPLES } from './sample.js';
 
 const FRIDAY = 5;
+// The whole island, so its coast is the edge of the map.
+const ISLAND = [[103.6, 1.2], [104.092, 1.472]];
 // The score is shown on its own, so leave it out of the note.
 const noteOnly = (p) => p.note.replace(/^\d{1,2}(\.\d)?\s*\/\s*(5|10)(\.\s*)?/, '');
 const svg = (name, size) => { const s = document.createElement('span'); s.innerHTML = iconMarkup(name, size); return s.firstChild; };
@@ -32,9 +34,9 @@ function mapStyle(data) {
       near: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     layers: [
-      { id: 'sea', type: 'background', paint: { 'background-color': '#d3e5e8' } },
+      // No sea: the land lies straight on whatever is behind the map.
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#fbf5ea' } },
-      { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#cdbda6', 'line-width': 1 } },
+      { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#b9703f', 'line-width': 1 } },
       { id: 'rail', type: 'line', source: 'rail', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': line(1.6), 'line-opacity': 0.5 } },
       { id: 'stops', type: 'circle', source: 'stations', minzoom: 11.4, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 1.6, 15, 4.5], 'circle-color': '#fbf5ea', 'circle-stroke-color': '#a4968a', 'circle-stroke-width': 1.2 } },
       { id: 'near', type: 'line', source: 'near', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#1f6fd6', 'line-width': 2.5, 'line-dasharray': [0.2, 2] } },
@@ -138,7 +140,7 @@ export async function mountMapDemo(root) {
     note.value = SAMPLES[b.dataset.sample];
     note.scrollTop = 0;
     reread();
-    if (read.places.length) map?.fit([...read.places, state.me], { maxZoom: 13 });
+    if (read.places.length) map?.raw.fitBounds(ISLAND, { padding: 8, duration: 500 });
   }));
   root.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => {
     root.dataset.view = b.dataset.show;
@@ -155,7 +157,7 @@ export async function mountMapDemo(root) {
     const hoursNow = (p) => { const c = openChoice() || { now: true }; const o = openFor(p.details, c); return { open: o.open, text: `${o.open ? 'Open' : 'Closed'} ${c.now ? 'now' : 'then'}${o.until != null ? `, till ${clock(o.until)}` : ''}` }; };
     map = createMap($('map'), {
       center: [1.3, 103.862], zoom: 11.3, styleUrl: mapStyle(data), maxBounds: [[103.5, 1.12], [104.2, 1.52]],
-      options: { minZoom: 9.5, maxZoom: 16, cooperativeGestures: true, fadeDuration: 0 },
+      options: { minZoom: 8.6, maxZoom: 16, cooperativeGestures: true, fadeDuration: 0 },
       popupFor: (id) => {
         const p = read.places.find((x) => x.id === id);
         const o = hoursNow(p);
@@ -171,7 +173,7 @@ export async function mountMapDemo(root) {
     me.on('drag', () => { frame ||= requestAnimationFrame(() => { frame = 0; const at = me.getLngLat(); state.me = { lat: at.lat, lng: at.lng }; renderList(); }); });
     msg.hidden = true;
     renderList();
-    map.fit([...read.places.filter((p) => state.status.has(p.status)), state.me], { maxZoom: 13 });
+    map.raw.fitBounds(ISLAND, { padding: 8, duration: 0 });
   } catch (error) {
     console.warn(error);
     map = null;
