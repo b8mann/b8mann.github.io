@@ -44,6 +44,9 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
   /* The land has no frame. Where it runs off the side, it fades. */
   .map-app .maplibregl-canvas { mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
 
+  /* Scrolling still moves the page, but without the library's dark "use Ctrl to zoom" cover. */
+  .map-app .maplibregl-cooperative-gesture-screen { display: none; }
+
   /* Pins, clusters and popups, from the app's stylesheet. */
   .map-app .maplibregl-map { font: inherit; }
   .map-app .pin-wrap { position: absolute; width: 30px; height: 37px; cursor: pointer; }
