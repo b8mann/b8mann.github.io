@@ -15,7 +15,7 @@ const projects = await getProjects();
 ---
 <Base title={`${profile.name}, portfolio`} description={profile.intro} theme="#ffffff">
   <main id="main">
-    <section class="sign sign-plain" data-sign>
+    <section class="sign sign-plain wall" data-sign>
       <div class="split opening">
         <div class="me">
           <h1>{profile.name}</h1>
@@ -52,7 +52,7 @@ const projects = await getProjects();
       </section>
     ))}
 
-    <section class="sign sign-plain" id="experience" data-sign>
+    <section class="sign sign-plain map" id="experience" data-sign>
       <div class="split career">
         <div class="aside">
           <h2 class="headline">Experience</h2>
@@ -139,6 +139,10 @@ const projects = await getProjects();
   @media (max-width: 23rem) {
     .standing { right: -1.5rem; width: 9rem; height: 9rem; }
   }
+  /* Morning light through a window, and a walking map for the route. */
+  .wall { background: var(--field) url('/textures/light.webp') right top / cover no-repeat; }
+  @media (max-width: 40rem) { .wall { background-position: 52% top; background-size: auto 62rem; background-color: #ebedf0; } }
+  .map { background: var(--field) url('/textures/map.webp') center top / 60rem; }
   .tight { gap: 0.6rem; }
   .tight .btn { padding-inline: 1.1rem; }
   .solo { grid-template-columns: minmax(0, 48rem); justify-content: start; }

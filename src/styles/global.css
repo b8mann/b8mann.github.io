@@ -64,6 +64,16 @@ button, input { font: inherit; color: inherit; }
   pointer-events: none;
 }
 .sign > * { position: relative; }
+
+/* Each section sits on something from its own story. The tiles repeat without a seam. */
+.sign-cobalt.sign { background: url('/textures/lane.webp') calc(50% - 1.7rem) 3rem / 1.9rem auto repeat-y, var(--field) url('/textures/asphalt.webp') center top / 56rem; }
+.sign-orange.sign { background: url('/textures/ring.webp') calc(var(--gutter) + 13rem) 11.5rem / 15rem no-repeat, var(--field) url('/textures/napkin.webp') 0 0 / 50rem; }
+.sign-teal.sign { background: url('/textures/words.webp') max(var(--gutter), 50vw - 42rem) 3.4rem / 13rem no-repeat, var(--field) url('/textures/squared.webp') center top / 56rem; }
+@media (max-width: 56rem) {
+  .sign-cobalt.sign { background: var(--field) url('/textures/asphalt.webp') center top / 44rem; }
+  .sign-orange.sign { background: url('/textures/ring.webp') right -5rem top -3.5rem / 13rem no-repeat, var(--field) url('/textures/napkin.webp') 0 0 / 40rem; }
+  .sign-teal.sign { background: var(--field) url('/textures/squared.webp') center top / 44rem; }
+}
 .sign-plain { --field: var(--white); --on: var(--ink); }
 .sign-dark { --field: var(--ink); --on: var(--white); }
 .sign-cobalt { --field: var(--cobalt); --on: var(--cobalt-on); }
