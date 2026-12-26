@@ -5,7 +5,7 @@ export const profile = {
   name: 'Pratik Shah',
   emails: [
     { kind: 'Personal', address: 's.pratik1915@gmail.com', icon: 'envelope-simple' },
-    { kind: 'University', address: 'e0487286@u.nus.edu', icon: 'graduation-cap', logo: 'nus' },
+    { kind: 'University', address: 'e0487286@u.nus.edu', icon: 'graduation-cap' },
   ],
   linkedin: 'https://www.linkedin.com/in/pratikshah1511/',
   github: 'https://github.com/b8mann',

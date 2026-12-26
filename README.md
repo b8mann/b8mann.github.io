@@ -29,7 +29,7 @@ Your details, experience and skills are in `src/data/profile.ts`. The CV is `pub
 
 ## Logos
 
-Put official files at `public/logos/nus.svg` and `public/logos/accenture.svg` (or `.png`) and they appear beside those entries. With no file, nothing shows. Get permission from the owner first; NUS handles requests at corporate.identity@nus.edu.sg.
+`public/logos/nus.png` and `public/logos/accenture.svg` appear beside the matching entries. Remove a file and that logo disappears; an `.svg` is used ahead of a `.png`. The logos are trademarks of their owners.
 
 ## Publish
 
