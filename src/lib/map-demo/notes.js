@@ -93,6 +93,12 @@ function isLabel(title) {
   return groupOf(canonicalLabel(t)) !== 'yours' || (VISITED_HEADING.test(t) && !/\s/.test(t));
 }
 
+/** Is this only words like "Places to try in Singapore"? ("New Ubin Seafood" is a place.) */
+function isGenericTitle(title) {
+  return !cleanText(title).replace(new RegExp(GENERIC_HEADING.source, 'gi'), ' ')
+    .replace(/\b(to|in|the|my|our|for|and|of|eat)\b/gi, ' ').replace(/[^\p{L}\d]+/gu, '');
+}
+
 function cleanText(s) {
   return s
     .replace(/[*_`~]{1,3}([^*_`~]+)[*_`~]{1,3}/g, '$1') // **bold**, ~~strike~~
@@ -129,8 +135,8 @@ export function splitNameAndNote(text) {
     notes.push(name.slice(sep.index + sep[0].length));
     name = name.slice(0, sep.index);
   }
-  // 3) A score left at the end of the name: "Bites & brews 9/10"
-  const score = name.match(new RegExp(`\\s+(${RATING.source})\\s*$`));
+  // 3) A score after the name, and any words after it: "Bites & brews 9/10", "Salt Union 5/10 too loud"
+  const score = name.match(new RegExp(`\\s+(${RATING.source}.*)$`));
   if (score && score.index > 1) {
     notes.unshift(score[1]);
     name = name.slice(0, score.index);
@@ -290,9 +296,15 @@ export function parseNotes(text) {
     }
     const hasUrl = URL_RE.test(p.text);
     const isSubLine = !!last && p.indent > last.indent;
+    // A line without a bullet in a bulleted note is a heading if bullets follow it.
+    // If none do, it is a place that lost its bullet, unless it is only a label or
+    // the note's own title. A score always means a place.
+    const { name: title } = splitNameAndNote(cleanText(p.text));
+    const plainPlace = !isLabel(title) && !isGenericTitle(title)
+      && (RATING.test(p.text) || (!(next && next.bullet) && (!!headed || items.length > 0 || isLabel(section))));
     const looksLikeHeading =
       !p.bullet && !hasUrl && !isSubLine &&
-      (/:$/.test(p.text) || (next && next.bullet) || (bulleted && !headed)); // "Burnt Ends: great steak" is a place
+      (/:$/.test(p.text) || ((bulleted || (next && next.bullet)) && !plainPlace));
     if (looksLikeHeading) return setSection(p.text);
 
     // A more-indented line under a place is a note about that place.
