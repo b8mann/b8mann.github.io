@@ -10,8 +10,7 @@ const projects = defineCollection({
     // Sign colour. Each one is defined in src/styles/global.css.
     sign: z.enum(['cobalt', 'orange', 'teal', 'pink']),
     icon: z.string(), // a Phosphor icon name, such as coffee
-    label: z.string(), // a few words, shown on the junction sign
-    headline: z.string(),
+    headline: z.string(), // the everyday problem, as a question
     summary: z.string(),
     status: z.string(),
     stack: z.array(z.string()),

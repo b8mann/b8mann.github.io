@@ -3,9 +3,8 @@ name: Cafe Finder
 order: 2
 sign: orange
 icon: coffee
-label: A map of places to try
-headline: Paste a messy list. Get a map that answers back.
-summary: Everyone keeps places to try in notes and chats. Cafe Finder reads that mess, labels it, maps it, and finds the closest one that is open when you are out.
+headline: Forty saved cafes and no idea where to eat?
+summary: "Cafe Finder turns the messy list in your notes or chats into a map, and finds the closest place that is open."
 status: Working app
 stack: [JavaScript modules, MapLibre GL, Firebase, Cloudflare Pages]
 demo: map

@@ -3,9 +3,8 @@ name: Game Solvers
 order: 3
 sign: teal
 icon: puzzle-piece
-label: Daily puzzles, explained
-headline: Name every criminal without one guess
-summary: "Daily Game Solvers reads a board of clues, in the style of Clues by Sam, and proves who is innocent and who is not. It also explains Wordle, Sudoku, Pangram Hunt and Alphaguess, one step at a time."
+headline: Stuck on today’s puzzle?
+summary: "Daily Game Solvers shows the next move and proves why it is right. It works on boards in the style of Clues by Sam, and on Wordle, Sudoku, Pangram Hunt and Alphaguess."
 status: Prototype. Live to try.
 stack: [JavaScript modules, Web Workers, Python for the first versions, GitHub Pages]
 demo: solver

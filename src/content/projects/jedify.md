@@ -3,9 +3,8 @@ name: JediFy
 order: 1
 sign: cobalt
 icon: hand-waving
-label: Hands-free music control
-headline: Skip a song without touching your phone
-summary: "Jedi + Spotify: move your music without touching it. An Android app for motorcyclists that skips the track when you swipe a hand past the phone, or hold up a sideways peace sign."
+headline: Gloves on, wrong song playing?
+summary: "JediFy (Jedi + Spotify) skips it when you swipe a hand past the phone, or hold up a sideways peace sign. An Android app for motorcyclists, so nobody has to touch a screen."
 status: Prototype. Not road-tested.
 stack: [Kotlin, CameraX, MediaPipe, Android media sessions]
 demo: gesture

@@ -13,15 +13,15 @@ Needs Node 24 (22.23.4 or later also works).
 
 ## Add a project
 
-Add a Markdown file to `src/content/projects/`. The home page sign, the exit on the junction diagram and the project page are all made from it. Add `draft: true` to keep one off the site.
+Add a Markdown file to `src/content/projects/`. The panel at the top of the home page, its sign and the project page are all made from it. Add `draft: true` to keep one off the site.
 
 | Field | What it does |
 | --- | --- |
 | `order` | Position on the page, lowest first |
 | `sign` | `cobalt`, `orange`, `teal` or `pink` |
 | `icon` | Any [Phosphor](https://phosphoricons.com) icon name |
-| `label` | A few words for the junction sign |
-| `headline` | What it does or what you found, as one line |
+| `headline` | The everyday problem it solves, as a short question |
+| `summary` | The answer: what the project does about it |
 | `demo` | Optional: `gesture`, `map` or `solver` |
 | `repo`, `live` | Optional links; each adds a button |
 | `video` | Optional, such as `/media/jedify.mp4` for a file in `public/media/` |

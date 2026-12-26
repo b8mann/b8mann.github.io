@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import JunctionSign from '../components/JunctionSign.astro';
+import Problems from '../components/Problems.astro';
 import GestureDemo from '../components/GestureDemo.astro';
 import MapDemo from '../components/MapDemo.astro';
 import SolverDemo from '../components/SolverDemo.astro';
@@ -11,7 +11,6 @@ import { getProjects } from '../lib/projects';
 import { away, profile, experience, skills, certifications } from '../data/profile';
 
 const projects = await getProjects();
-const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label: p.data.label, sign: p.data.sign, href: `#${p.id}` }));
 ---
 <Base title={`${profile.name}, backend developer`} description={profile.intro} theme="#ffffff">
   <main id="main">
@@ -20,12 +19,13 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
         <div>
           <h1>{profile.name}</h1>
           <p class="lede">{profile.intro}</p>
-          <p class="actions">
+          <p class="actions tight">
             <a class="btn solid" href={profile.cv} {...away}><Icon name="file-text" />Open CV (PDF)</a>
-            <a class="btn" href="#contact"><Icon name="envelope-simple" />Get in touch</a>
+            <a class="btn" href="#experience"><Icon name="briefcase" />Experience</a>
+            <a class="btn" href="#contact"><Icon name="envelope-simple" />Contact</a>
           </p>
         </div>
-        <JunctionSign exits={exits} />
+        <Problems projects={projects} />
       </div>
     </section>
 
@@ -111,6 +111,8 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
 </script>
 <style>
   h1 { font-size: calc(clamp(3.5rem, 8vw, 6rem) * var(--display-scale)); line-height: 0.95; }
+  .tight { gap: 0.6rem; }
+  .tight .btn { padding-inline: 1.1rem; }
   .solo { grid-template-columns: minmax(0, 48rem); justify-content: start; }
   /* A full-width demo: heading and text share a row above it. */
   .wide { width: 100%; max-width: 84rem; margin: 2.25rem auto 0; }
