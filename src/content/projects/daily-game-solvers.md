@@ -20,7 +20,13 @@ It started as separate Python scripts. Daily Game Solvers puts everything in one
 
 ## Who built what
 
-The first word-game solvers are my own Python: Wordle, Alphaguess and Spelling Bee, which became Pangram Hunt. They are still in the repo, under `originals/`. Claude built the web interface, and worked with me on the browser versions of the solvers.
+**Wordle, Alphaguess and Pangram Hunt.** I wrote the first solvers in Python. They are still in the repo, under `originals/`, where Pangram Hunt is called Spelling Bee.
+
+**Sudoku.** The solver began as a team project at NUS.
+
+**Clues by Sam.** I made this solver using the logic harness from the Sudoku project as its base.
+
+**The website.** Claude built the interface, and worked with me on the browser versions of the solvers.
 
 ## Clues by Sam: proof, not guesswork
 
