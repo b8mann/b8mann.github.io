@@ -11,7 +11,7 @@ export const profile = {
   github: 'https://github.com/b8mann',
   cv: '/Pratik-Shah-CV.pdf',
   intro:
-    'Backend developer. Three years on banking and government systems at Accenture, now a Master of Computing student at NUS taking its ML and AI courses.',
+    'Master of Computing student at NUS, moving into AI engineering. Before that, three years building banking and government systems at Accenture.',
 };
 
 export const experience = [
@@ -69,6 +69,7 @@ export const experience = [
 ];
 
 export const skills = [
+  ['AI, in current courses', 'Deep learning, agentic AI, data science'],
   ['Languages', 'Python, C#, Java, SQL, C++'],
   ['Backend', 'Spring Boot, .NET Core, EF Core, Kafka, REST'],
   ['Cloud', 'Azure, Azure DevOps, Docker, Kubernetes'],

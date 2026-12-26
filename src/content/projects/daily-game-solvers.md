@@ -3,8 +3,8 @@ name: Game Solvers
 order: 3
 sign: teal
 icon: puzzle-piece
-headline: Stuck on today’s puzzle?
-summary: "Daily Game Solvers shows the next move and proves why it is right. It works on boards in the style of Clues by Sam, and on Wordle, Sudoku, Pangram Hunt and Alphaguess."
+headline: Hooked on daily puzzles?
+summary: "So am I. Daily Game Solvers grew out of the games I play every day: I started writing code to solve them, and kept adding more. It now covers five, and shows the reason for every move. Claude built the interface."
 status: Prototype. Live to try.
 stack: [JavaScript modules, Web Workers, Python for the first versions, GitHub Pages]
 demo: solver
@@ -12,9 +12,15 @@ repo: https://github.com/b8mann/daily-game-solvers
 live: https://b8mann.github.io/daily-game-solvers/
 ---
 
-## The idea
+## Why I made it
 
-Most puzzle solvers hand you the answer. This one shows its working. You step through a solution, and each step says what was ruled out and why. You can also play four of the five games yourself.
+I play, or used to play, all of these games: Clues by Sam, Wordle, Sudoku, Pangram Hunt and Alphaguess. Writing code to solve them was the natural next step.
+
+It started as separate Python scripts. Daily Game Solvers puts everything in one place and shows the working. You step through a solution, and each step says what was ruled out and why. You can also play four of the five games yourself.
+
+## Who built what
+
+The first word-game solvers are my own Python: Wordle, Alphaguess and Spelling Bee, which became Pangram Hunt. They are still in the repo, under `originals/`. Claude built the web interface, and worked with me on the browser versions of the solvers.
 
 ## Clues by Sam: proof, not guesswork
 
