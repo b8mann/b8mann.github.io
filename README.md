@@ -13,7 +13,7 @@ Needs Node 24 (22.23.4 or later also works).
 
 ## Add a project
 
-Add a Markdown file to `src/content/projects/`. The home page sign, the exit on the junction diagram and the project page are all made from it. `games-collection.md` is a starter: fill it in and delete its `draft: true` line.
+Add a Markdown file to `src/content/projects/`. The home page sign, the exit on the junction diagram and the project page are all made from it. Add `draft: true` to keep one off the site.
 
 | Field | What it does |
 | --- | --- |
@@ -22,10 +22,13 @@ Add a Markdown file to `src/content/projects/`. The home page sign, the exit on 
 | `icon` | Any [Phosphor](https://phosphoricons.com) icon name |
 | `label` | A few words for the junction sign |
 | `headline` | What it does or what you found, as one line |
+| `demo` | Optional: `gesture`, `map` or `solver` |
 | `repo`, `live` | Optional links; each adds a button |
 | `video` | Optional, such as `/media/jedify.mp4` for a file in `public/media/` |
 
 Your details, experience and skills are in `src/data/profile.ts`. The CV is `public/Pratik-Shah-CV.pdf`.
+
+The solver demo runs code and word lists copied from [daily-game-solvers](https://github.com/b8mann/daily-game-solvers): `src/lib/solver-demo/fiveletter*.js` and `public/solver/`. Copy them again when that project changes.
 
 ## Logos
 

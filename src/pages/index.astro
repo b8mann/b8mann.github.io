@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import JunctionSign from '../components/JunctionSign.astro';
 import GestureDemo from '../components/GestureDemo.astro';
 import MapDemo from '../components/MapDemo.astro';
+import SolverDemo from '../components/SolverDemo.astro';
 import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
 import Contact from '../components/Contact.astro';
@@ -41,6 +42,7 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
             {data.liveNote && <p class="live-note">{data.liveNote}</p>}
           </div>
           {data.demo === 'gesture' && <GestureDemo />}
+          {data.demo === 'solver' && <SolverDemo />}
         </div>
         {data.demo === 'map' && <div class="wide"><MapDemo /></div>}
       </section>

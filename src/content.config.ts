@@ -15,7 +15,7 @@ const projects = defineCollection({
     summary: z.string(),
     status: z.string(),
     stack: z.array(z.string()),
-    demo: z.enum(['gesture', 'map']).optional(),
+    demo: z.enum(['gesture', 'map', 'solver']).optional(),
     repo: z.url().optional(),
     live: z.url().optional(),
     liveNote: z.string().optional(), // shown under the link

@@ -121,3 +121,18 @@ test('a Friday bar is still open after midnight', () => {
   assert.equal(openFor(p.details, { day: 5, minute: 26.5 * 60 }).open, false);
   assert.equal(openFor(p.details, { day: 5, minute: 9 * 60 }).open, false);
 });
+
+test('solver demo: both methods find the sample words, and the verdict is right', async () => {
+  const { walkthrough } = await import('../src/lib/solver-demo/fiveletter.js');
+  const { lookAhead } = await import('../src/lib/solver-demo/fiveletter-tree.js');
+  const { verdict } = await import('../src/lib/solver-demo/demo.js');
+  const { readFileSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL(`../public/solver/${f}`, import.meta.url), 'utf8').trim();
+  const everyday = read('everyday.txt').split('\n'), all = read('all.txt').split('\n'), opening = JSON.parse(read('opening.json'));
+  for (const [word, greedy, ahead] of [['steer', 8, 3], ['light', 5, 3], ['music', 3, 4]]) {
+    assert.equal(walkthrough(word, everyday).length, greedy);
+    assert.equal(lookAhead(word, everyday, all, opening).length, ahead);
+  }
+  assert.match(verdict('steer', 8, 3), /so the greedy method loses/);
+  assert.doesNotMatch(verdict('music', 3, 4), /limit/);
+});

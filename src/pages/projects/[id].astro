@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import GestureDemo from '../../components/GestureDemo.astro';
 import MapDemo from '../../components/MapDemo.astro';
+import SolverDemo from '../../components/SolverDemo.astro';
 import Contact from '../../components/Contact.astro';
 import { getProjects } from '../../lib/projects';
 import { away, profile } from '../../data/profile';
@@ -23,7 +24,7 @@ const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#f
 <Base title={`${data.name}, by ${profile.name}`} description={data.summary} theme={theme}>
   <header class={`sign sign-${data.sign} top`}>
     <nav aria-label="Site"><span><a href="/">{profile.name}</a> / {data.name}</span><a href={profile.cv} {...away}>Open CV</a></nav>
-    <div class:list={['title', { split: data.demo === 'gesture' }]}>
+    <div class:list={['title', { split: data.demo === 'gesture' || data.demo === 'solver' }]}>
       <div>
       <Icon name={data.icon} class="icon-lead" />
       <h1 class="headline">{data.headline}</h1>
@@ -37,6 +38,7 @@ const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#f
       {data.liveNote && <p class="live-note">{data.liveNote}</p>}
       </div>
       {data.demo === 'gesture' && <GestureDemo webcam={false} />}
+      {data.demo === 'solver' && <SolverDemo />}
     </div>
   </header>
   <main id="main" class="on-white">
@@ -77,6 +79,9 @@ const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#f
   article :global(h2) { margin: 3.25rem 0 0.9rem; font-size: clamp(1.75rem, 2.8vw, 2.4rem); }
   article :global(h2:first-child) { margin-top: 0; }
   article :global(p + p) { margin-top: 1.1rem; }
+  article :global(table) { width: 100%; margin-top: 1.5rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  article :global(table + p) { margin-top: 1.5rem; }
+  article :global(:is(th, td)) { padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 3px solid var(--ink); text-align: left; line-height: 1.3; }
   .next { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 2rem; padding: 2.5rem var(--gutter); background: var(--field); color: var(--on); text-decoration: none; }
   .next strong { grid-column: 1; font-size: calc(clamp(2rem, 5vw, 4rem) * var(--display-scale)); }
   .next svg { grid-column: 2; grid-row: 1 / 3; width: clamp(4rem, 9vw, 7rem); transition: translate 0.5s var(--ease); }
