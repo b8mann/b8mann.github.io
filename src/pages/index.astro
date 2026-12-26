@@ -17,7 +17,10 @@ const projects = await getProjects();
     <section class="sign sign-plain" data-sign>
       <div class="split">
         <div>
-          <h1>{profile.name}</h1>
+          <div class="who">
+            <img src="/portrait.jpg" alt={`${profile.name} in front of Cologne Cathedral`} width="344" height="430" />
+            <h1>{profile.name}</h1>
+          </div>
           <p class="lede">{profile.intro}</p>
           <p class="actions tight">
             <a class="btn solid" href={profile.cv} {...away}><Icon name="file-text" />Open CV (PDF)</a>
@@ -116,6 +119,8 @@ const projects = await getProjects();
 </script>
 <style>
   h1 { font-size: calc(clamp(3.5rem, 8vw, 6rem) * var(--display-scale)); line-height: 0.95; }
+  .who { display: grid; gap: 1.75rem; }
+  .who img { width: 12rem; height: auto; border-radius: 1.1rem; }
   .tight { gap: 0.6rem; }
   .tight .btn { padding-inline: 1.1rem; }
   .solo { grid-template-columns: minmax(0, 48rem); justify-content: start; }
@@ -154,6 +159,8 @@ const projects = await getProjects();
   .marks > span { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.75rem 0.25rem; border: 3px solid var(--ink); border-radius: 0.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
   .route ul { display: grid; gap: 0.45rem; margin-top: 0.75rem; max-width: 40rem; }
   @media (max-width: 56rem) {
+    .who { grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+    .who img { width: clamp(4.5rem, 64vw - 8.25rem, 8rem); }
     .career, .pair > div { grid-template-columns: minmax(0, 1fr); }
     .pair .headline, .pair .live-note { grid-area: auto; }
     .pair .lede { margin-top: 1.5rem; }
