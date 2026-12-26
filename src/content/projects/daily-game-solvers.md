@@ -4,13 +4,11 @@ order: 3
 sign: teal
 icon: puzzle-piece
 headline: Hooked on daily puzzles?
-teaser: "Solvers for five daily games, including Clues by Sam and Wordle. They explain each move, not just the answer."
+teaser: "Solvers for five daily games that explain every move."
 summary: "So am I. Daily Game Solvers grew out of the games I play every day: I started writing code to solve them, and kept adding more. It now covers five, and shows the reason for every move. Claude built the interface."
 status: Prototype. Live to try.
 stack: [JavaScript modules, Web Workers, Python for the first versions, GitHub Pages]
-glance:
-  what: "Search and logical reasoning for five games"
-  method: "Clues by Sam: propositional logic with DPLL search. Wordle: look-ahead search, 3.59 guesses on average. Sudoku: backtracking."
+glance: "Daily Game Solvers explains every move in five games. Clues by Sam runs on propositional logic, and Wordle on look-ahead search."
 demo: solver
 repo: https://github.com/b8mann/daily-game-solvers
 live: https://b8mann.github.io/daily-game-solvers/

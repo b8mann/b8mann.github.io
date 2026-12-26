@@ -10,5 +10,5 @@ Everyday problems: each project opens with the problem it solves, and its demo i
 - **Icons.** Phosphor, fill weight only. On the experience timeline, round nodes are work and diamonds are study.
 - **Demos** show the project's real idea using its real logic, drawn as part of the sign.
 - **Motion.** Things move only when the visitor acts.
-- **Copy.** A project's headline is a problem someone would say out loud, as a question. The line under it answers. Under that, a three-row technical summary (what it is, method, built with) for a recruiter who only skims. Project pages include what failed and what is unproven.
+- **Copy.** A project's headline is a problem someone would say out loud, as a question. The line under it answers. On the home page that is one line with the method in it, then the stack, so a recruiter can skim it on a phone. Say each thing once. Project pages include what failed and what is unproven.
 - **Avoid** cards inside signs, gradients, shadows, labels above headings, and dark-with-neon.

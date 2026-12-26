@@ -37,12 +37,8 @@ const projects = await getProjects();
         <div class:list={['split', { solo: !data.demo, pair: data.demo === 'map' }]}>
           <div>
             <h2 class="headline">{data.headline}</h2>
-            <p class="lede">{data.summary}</p>
-            <dl class="glance">
-              <div><dt>What it is</dt><dd>{data.glance.what}</dd></div>
-              <div><dt>Method</dt><dd>{data.glance.method}</dd></div>
-              <div><dt>Built with</dt><dd>{data.stack.join(', ')}</dd></div>
-            </dl>
+            <p class="lede">{data.glance}</p>
+            <p class="stack"><b>Built with</b> {data.stack.join(', ')}</p>
             <p class="actions">
               <a class="btn solid" href={`/projects/${id}/`}>How {data.name} works</a>
               {data.live && <a class="btn" href={data.live} {...away}><Icon name="arrow-square-out" />Open the app<span class="sr"> (opens in a new tab)</span></a>}
@@ -153,10 +149,8 @@ const projects = await getProjects();
   .pair .headline { grid-row: 1 / 5; font-size: calc(clamp(2.4rem, 4.2vw, 3.9rem) * var(--display-scale)); }
   .pair .lede { margin-top: 0.25rem; }
   .pair .actions { margin-top: 1.5rem; }
-  /* The technical summary. Labels in one column so the eye can run down them. */
-  .glance { display: grid; max-width: 36rem; margin-top: 1.6rem; border-top: 3px solid currentColor; line-height: 1.35; }
-  .glance > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; padding-block: 0.6rem; border-bottom: 1px solid currentColor; }
-  .pair .glance { margin-top: 1.2rem; }
+  .stack { max-width: 34rem; margin-top: 1rem; line-height: 1.4; }
+  .stack b { margin-right: 0.35rem; }
   .live-note { margin-top: 0.9rem; font-size: 1rem; }
   .pair .live-note { grid-column: 2; }
   .career { align-items: start; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }

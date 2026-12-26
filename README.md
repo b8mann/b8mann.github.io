@@ -21,10 +21,10 @@ Add a Markdown file to `src/content/projects/`. The panel at the top of the home
 | `sign` | `cobalt`, `orange`, `teal` or `pink` |
 | `icon` | Any [Phosphor](https://phosphoricons.com) icon name |
 | `headline` | The everyday problem it solves, as a short question |
-| `teaser` | One or two plain sentences for the panel on the first screen |
-| `summary` | The answer: what the project does about it |
-| `glance` | The technical summary on the home page: `what` it is and its `method`, one or two short lines each |
-| `stack` | Tools it is built with, also shown in that summary |
+| `teaser` | One short, plain sentence for the panel on the first screen |
+| `summary` | The answer: what the project does about it. Shown on the project's own page |
+| `glance` | The home page's line on the project: what it does and the method, in about 20 words |
+| `stack` | Tools it is built with, shown under that line |
 | `demo` | Optional: `gesture`, `map` or `solver` |
 | `repo`, `live` | Optional links; each adds a button |
 | `video` | Optional, such as `/media/jedify.mp4` for a file in `public/media/` |

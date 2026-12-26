@@ -35,7 +35,7 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
 
   <div class="map">
     <div data-map></div>
-    <p class="hint">Drag the blue dot. The list re-ranks from there.</p>
+    <p class="hint">Drag the blue dot to re-rank.</p>
     <p class="map-msg" data-map-msg>Loading the map…</p>
   </div>
 </div>
@@ -147,4 +147,5 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
     .map-app textarea { font-size: 16px; }
   }
   @media (max-width: 72rem) { .map-app[data-view='list'] { grid-template-rows: 23rem auto 34rem; } }
+  @media (max-width: 40rem) { .map-app[data-view='note'] { grid-template-rows: 20rem auto 21rem; } }
 </style>

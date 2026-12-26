@@ -4,16 +4,14 @@ order: 2
 sign: orange
 icon: coffee
 headline: Forty saved cafes and no idea where to eat?
-teaser: "Paste in your list of places to try and get a map of them. Pick a time to see what is open, nearest first."
+teaser: "A map of your saved places that shows what is open near you."
 summary: "Cafe Finder turns the messy list in your notes or chats into a map, and finds the closest place that is open."
 status: Working app
 stack: [JavaScript modules, MapLibre GL, Firebase, Cloudflare Pages]
-glance:
-  what: "Full-stack map app with shared lists"
-  method: "A rule-based parser turns notes, chats and spreadsheets into places. Search filters by opening hours and ranks by distance."
+glance: "Cafe Finder reads messy notes, chats and spreadsheets into a map, then ranks what is open by distance."
 demo: map
 live: https://kool-kafe-klub.pages.dev
-liveNote: The app needs a Google sign-in. The demo here does not.
+liveNote: Needs a Google sign-in. The demo does not.
 ---
 
 ## The problem

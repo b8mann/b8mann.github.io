@@ -11,12 +11,11 @@ const projects = defineCollection({
     sign: z.enum(['cobalt', 'orange', 'teal', 'pink']),
     icon: z.string(), // a Phosphor icon name, such as coffee
     headline: z.string(), // the everyday problem, as a question
-    teaser: z.string(), // a sentence or two for the first screen
-    summary: z.string(),
+    teaser: z.string(), // one short sentence for the first screen
+    summary: z.string(), // for the project's own page
     status: z.string(),
     stack: z.array(z.string()),
-    // The technical summary on the home page. Two short lines, read at a glance.
-    glance: z.object({ what: z.string(), method: z.string() }),
+    glance: z.string(), // the home page: what it does and the method, in about 20 words
     demo: z.enum(['gesture', 'map', 'solver']).optional(),
     repo: z.url().optional(),
     live: z.url().optional(),

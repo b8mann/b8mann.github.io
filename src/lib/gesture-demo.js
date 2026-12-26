@@ -21,7 +21,7 @@ export function mountGestureDemo(root) {
     track.textContent = `sample track ${song}`;
   };
   const DONE = { next: 'Next track.', previous: 'Previous track.', pause: 'Paused. Swipe to play on.' };
-  const HINT = { swipe: 'Swipe the hand off the side. Hold it still to pause.', peace: 'Hold the button for 600 ms to skip.' };
+  const HINT = { swipe: 'Swipe the hand off the side.', peace: 'Hold the button for 600 ms to skip.' };
 
   function draw(points) {
     const paths = handPaths(points);
@@ -178,7 +178,7 @@ export function mountGestureDemo(root) {
   $('webcam').hidden = false;
   if (!navigator.mediaDevices?.getUserMedia) { // common inside chat and social apps
     camera.hidden = true;
-    $('camera-note').textContent = 'To try this with your own hand, open the page in Chrome or Safari. This browser does not allow cameras.';
+    $('camera-note').textContent = 'To use your own hand, open this page in Chrome or Safari.';
     return;
   }
   let stop = null;
@@ -195,7 +195,7 @@ export function mountGestureDemo(root) {
         onStop: () => { stop = null; camera.textContent = 'Use my webcam'; say('Webcam off.'); },
       });
       camera.textContent = 'Turn webcam off';
-      say(mode === 'swipe' ? 'Webcam on. Swipe a hand right out of view.' : 'Webcam on. Hold a sideways peace sign.');
+      say(mode === 'swipe' ? 'Webcam on. Swipe your hand out of view to move around this page.' : 'Webcam on. Hold a sideways peace sign to go to the next section.');
     } catch (error) {
       camera.textContent = 'Use my webcam';
       say(error?.name === 'NotAllowedError' ? 'Webcam blocked. Allow it in your browser settings, or use the drawn hand.'

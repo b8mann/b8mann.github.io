@@ -4,13 +4,11 @@ order: 1
 sign: cobalt
 icon: hand-waving
 headline: Gloves on, wrong song playing?
-teaser: "An Android app that lets motorcyclists change songs with a hand gesture. The phone's camera does the watching."
+teaser: "An Android app that changes songs with a hand gesture."
 summary: "JediFy (Jedi + Spotify) skips it when you swipe a hand past the phone, or hold up a sideways peace sign. An Android app for motorcyclists, so nobody has to touch a screen."
 status: Prototype. Not road-tested.
 stack: [Kotlin, CameraX, MediaPipe, Android media sessions]
-glance:
-  what: "Real-time computer vision app for Android"
-  method: "A MediaPipe neural network tracks 21 hand points on the phone. Geometry and timing rules turn them into gestures."
+glance: "JediFy runs a neural network on the phone to track your hand, and changes the song on a swipe or a peace sign."
 demo: gesture
 ---
 

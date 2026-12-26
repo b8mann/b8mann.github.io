@@ -23,7 +23,7 @@ const hand = handPaths(place(upright(OPEN), 0.5));
   <div class="deck">
     <p class="track"><span data-playing>Playing</span>: <strong data-track>sample track 1</strong></p>
     <div class="bar" aria-hidden="true"><span data-bar></span></div>
-    <p class="status" data-status role="status">Swipe the hand off the side. Hold it still to pause.</p>
+    <p class="status" data-status role="status">Swipe the hand off the side.</p>
     <div class="buttons" data-for="swipe">
       <button class="btn solid" type="button" data-swipe="previous">Swipe left</button>
       <button class="btn solid" type="button" data-swipe="next">Swipe right</button>
@@ -34,7 +34,7 @@ const hand = handPaths(place(upright(OPEN), 0.5));
     {webcam && (
       <div data-webcam hidden>
         <button class="btn" type="button" data-camera>Use my webcam</button>
-        <p class="note" data-camera-note>Your hand then moves you around this page: next goes to the next sign, previous goes back. Video stays in your browser. The hand tracker is about a 22&nbsp;MB download.</p>
+        <p class="note" data-camera-note>Video stays in your browser. Downloads about 22&nbsp;MB.</p>
       </div>
     )}
   </div>
