@@ -12,7 +12,6 @@ import { readPlaces } from './read.js';
 import { SAMPLES } from './sample.js';
 
 const FRIDAY = 5;
-const STATUS = [['new', 'Haven’t been'], ['again', 'Would go back'], ['done', 'Wouldn’t go back']];
 // The score is shown on its own, so leave it out of the note.
 const noteOnly = (p) => p.note.replace(/^\d{1,2}(\.\d)?\s*\/\s*(5|10)(\.\s*)?/, '');
 const svg = (name, size) => { const s = document.createElement('span'); s.innerHTML = iconMarkup(name, size); return s.firstChild; };
@@ -22,7 +21,7 @@ function mapStyle(data) {
   const names = (filter, minzoom, size) => ({
     type: 'symbol', source: 'stations', minzoom, filter,
     layout: { 'text-field': ['get', 'name'], 'text-font': ['Barlow'], 'text-size': size, 'text-anchor': 'top', 'text-offset': [0, 0.5], 'text-max-width': 7 },
-    paint: { 'text-color': '#8b94ad', 'text-halo-color': '#12151d', 'text-halo-width': 1.4 },
+    paint: { 'text-color': '#6f635a', 'text-halo-color': '#fbf5ea', 'text-halo-width': 1.4 },
   });
   return {
     version: 8,
@@ -33,12 +32,12 @@ function mapStyle(data) {
       near: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     layers: [
-      { id: 'sea', type: 'background', paint: { 'background-color': '#0a0d13' } },
-      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#181c27' } },
-      { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#39425c', 'line-width': 1 } },
-      { id: 'rail', type: 'line', source: 'rail', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': line(1.6), 'line-opacity': 0.62 } },
-      { id: 'stops', type: 'circle', source: 'stations', minzoom: 11.4, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 1.6, 15, 4.5], 'circle-color': '#181c27', 'circle-stroke-color': '#a3abc1', 'circle-stroke-width': 1.2 } },
-      { id: 'near', type: 'line', source: 'near', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#4da3ff', 'line-width': 2.5, 'line-dasharray': [0.2, 2] } },
+      { id: 'sea', type: 'background', paint: { 'background-color': '#d3e5e8' } },
+      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#fbf5ea' } },
+      { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#cdbda6', 'line-width': 1 } },
+      { id: 'rail', type: 'line', source: 'rail', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': line(1.6), 'line-opacity': 0.5 } },
+      { id: 'stops', type: 'circle', source: 'stations', minzoom: 11.4, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 1.6, 15, 4.5], 'circle-color': '#fbf5ea', 'circle-stroke-color': '#a4968a', 'circle-stroke-width': 1.2 } },
+      { id: 'near', type: 'line', source: 'near', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#1f6fd6', 'line-width': 2.5, 'line-dasharray': [0.2, 2] } },
       { id: 'names-big', ...names(['>', ['get', 'n'], 1], 11, 11.5) },
       { id: 'names', ...names(['==', ['get', 'n'], 1], 12.6, 11) },
     ],
@@ -48,7 +47,7 @@ function mapStyle(data) {
 export async function mountMapDemo(root) {
   const $ = (name) => root.querySelector(`[data-${name}]`);
   const note = $('note');
-  const state = { types: new Set(), labels: new Set(), status: new Set(['new', 'again']), open: null, me: { lat: 1.2968, lng: 103.8462 } };
+  const state = { types: new Set(), status: new Set(['new', 'again']) /* leaves out places marked not worth going back to */, open: null, me: { lat: 1.2968, lng: 103.8462 } };
   let read = readPlaces(note.value);
   let map = null;
 
@@ -57,7 +56,6 @@ export async function mountMapDemo(root) {
   const openChoice = () => (state.open == null ? null : { day: FRIDAY, minute: state.open });
   const passes = (p, skip) =>
     (skip === 'type' || !state.types.size || [...state.types].some((t) => inMain(p.labels, t)))
-    && (skip === 'label' || !state.labels.size || [...state.labels].some((l) => p.labels.includes(l)))
     && (skip === 'status' || state.status.has(p.status))
     && (skip === 'open' || state.open == null || openFor(p.details, openChoice()).open);
   const shown = () => read.places.filter((p) => passes(p))
@@ -82,41 +80,16 @@ export async function mountMapDemo(root) {
   function renderFilters() {
     const { places } = read;
     toggles($('types'), [
-      { text: 'All', icon: 'all', color: '#e9ebf2', on: !state.types.size, pick: () => state.types.clear() },
+      { text: 'All', icon: 'all', color: '#14171a', on: !state.types.size, pick: () => state.types.clear() },
       ...mainLabels.filter((m) => places.some((p) => inMain(p.labels, m.name))).map((m) => (
         { text: { Restaurants: 'Food' }[m.tab] || m.tab, icon: m.icon, color: m.color, on: state.types.has(m.name), pick: () => flip(state.types, m.name) })),
     ]);
-    toggles($('status'), STATUS.map(([k, text]) => ({
-      text, on: state.status.has(k), n: places.filter((p) => p.status === k && passes(p, 'status')).length,
-      pick: () => { // as in the app: the last two are opposites, and one always stays on
-        if (state.status.has(k)) { if (state.status.size > 1) state.status.delete(k); return; }
-        state.status.add(k);
-        if (k === 'again') state.status.delete('done');
-        if (k === 'done') state.status.delete('again');
-      },
-    })));
-    const tally = new Map();
-    places.forEach((p) => p.labels.filter((l) => groupOf(l) !== 'main').forEach((l) => tally.set(l, (tally.get(l) || 0) + 1)));
-    const top = [...tally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map(([l]) => l);
-    state.labels.forEach((l) => { if (!top.includes(l)) top.push(l); });
-    toggles($('labels'), top.map((l) => ({ text: l, on: state.labels.has(l), pick: () => flip(state.labels, l) })));
-
     const slider = $('open'), minute = Number(slider.value);
     const late = minute >= 1440;
     const words = `Open ${late ? `${dayName(FRIDAY)} night` : dayName(FRIDAY)} at ${clock(minute)}`;
     $('open-text').textContent = words;
     slider.setAttribute('aria-valuetext', words);
     $('open-on').checked = state.open != null;
-    const base = places.filter((p) => passes(p, 'open'));
-    const bars = [];
-    for (let m = 480; m <= 1620; m += 30) bars.push([m, base.filter((p) => openFor(p.details, { day: FRIDAY, minute: m }).open).length]);
-    const most = Math.max(1, ...bars.map(([, n]) => n));
-    $('hist').replaceChildren(...bars.map(([m, n]) => {
-      const i = document.createElement('i');
-      i.style.height = `${(n / most) * 100}%`;
-      if (state.open === m) i.className = 'on';
-      return i;
-    }));
   }
 
   function renderList() {
@@ -152,7 +125,6 @@ export async function mountMapDemo(root) {
     read = readPlaces(note.value);
     // Drop filters that no longer match anything in the note.
     state.types.forEach((t) => { if (!read.places.some((p) => inMain(p.labels, t))) state.types.delete(t); });
-    state.labels.forEach((l) => { if (!read.places.some((p) => p.labels.includes(l))) state.labels.delete(l); });
     renderRead(); render();
   };
 
