@@ -1,32 +1,32 @@
 ---
 import { profile } from '../data/profile';
+const { name, about } = profile;
 ---
 <section class="sign sign-plain about" id="about" data-sign>
   <div class="text">
     <h2 class="headline">About me</h2>
-    <p class="lede">{profile.about}</p>
+    <p class="lede">{about}</p>
   </div>
   <div class="scene">
-    <img src="/matterhorn.webp" alt={`${profile.name} stretched out on a wooden lounger in the snow, with the Matterhorn behind`} width="1190" height="1700" loading="lazy" />
+    <img class="angel" src="/about/angel.webp" alt={`${name} lying in the snow with arms spread`} width="868" height="473" loading="lazy" />
+    <img class="skier" src="/about/skier.webp" alt={`${name} in a ski helmet and goggles, arms crossed, between a pair of skis and poles`} width="728" height="1100" loading="lazy" />
   </div>
 </section>
 <style>
-  /* The photo fades into the white page. The other edges meet the sign's frame. */
-  .about {
-    --line: clamp(3px, 0.4vw, 6px);
-    --in: calc(clamp(0.5rem, 1.1vw, 1rem) + var(--line) - 1px);
-    --corner: calc(clamp(1.25rem, 2.4vw, 2.25rem) - var(--line));
-  }
+  /* The page turns to snow. The figures get larger towards the bottom, as if nearer. */
+  .about::after { content: ''; position: absolute; inset: 0; z-index: 0; background: url('/about/snow.webp') center / cover; mask: linear-gradient(transparent, #000 22%); }
+  .about::before { z-index: 1; }
   .text { z-index: 1; width: 100%; max-width: 84rem; margin-inline: auto; }
   .text .lede { max-width: 30rem; }
-  .scene { position: absolute; inset: var(--in) var(--in) var(--in) 42%; overflow: hidden; border-radius: 0 var(--corner) var(--corner) 0; }
-  img { width: 100%; height: 100%; object-fit: cover; object-position: 0 70%; mask: linear-gradient(to right, transparent, rgb(0 0 0 / 0.04) 3.3%, rgb(0 0 0 / 0.16) 6.6%, rgb(0 0 0 / 0.37) 9.9%, rgb(0 0 0 / 0.63) 13.2%, rgb(0 0 0 / 0.84) 16.5%, rgb(0 0 0 / 0.96) 19.4%, #000 22%); }
+  .scene { position: absolute; z-index: 1; inset: 2.5rem var(--gutter) 1.75rem 42%; }
+  img { position: absolute; width: auto; height: auto; }
+  .skier { height: 90%; right: 0; bottom: 0; }
+  .angel { width: 50%; left: -2%; bottom: 3%; }
   @media (min-width: 56.01rem) {
-    .text .lede { max-width: min(30rem, 44vw - var(--gutter)); }
+    .text .lede { max-width: min(30rem, 42vw - var(--gutter)); }
   }
   @media (max-width: 56rem) {
-    .about { min-height: 0; padding-bottom: var(--in); align-content: start; }
-    .scene { position: relative; inset: auto; height: min(125vw, 60rem); margin: -1rem calc(var(--in) - var(--gutter)) 0; border-radius: 0 0 var(--corner) var(--corner); mask: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.04) 3.6%, rgb(0 0 0 / 0.16) 7.2%, rgb(0 0 0 / 0.37) 10.8%, rgb(0 0 0 / 0.63) 14.4%, rgb(0 0 0 / 0.84) 18%, rgb(0 0 0 / 0.96) 21.1%, #000 24%); }
-    img { object-position: 50% 60%; mask: none; }
+    .about { min-height: 0; padding-bottom: 2rem; align-content: start; }
+    .scene { position: relative; inset: auto; height: min(118vw, 44rem); margin-top: 1.5rem; }
   }
 </style>
