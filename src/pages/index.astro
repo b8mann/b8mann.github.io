@@ -36,7 +36,7 @@ const exits = projects.map((p) => ({ name: p.data.name, icon: p.data.icon, label
             <p class="lede">{data.summary}</p>
             <p class="actions">
               <a class="btn solid" href={`/projects/${id}/`}>How {data.name} works</a>
-              {data.live && <a class="btn" href={data.live}><Icon name="arrow-square-out" />Open the app</a>}
+              {data.live && <a class="btn" href={data.live} target="_blank" rel="noopener"><Icon name="arrow-square-out" />Open the app<span class="sr"> (opens in a new tab)</span></a>}
             </p>
             {data.liveNote && <p class="live-note">{data.liveNote}</p>}
           </div>
