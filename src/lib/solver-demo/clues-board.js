@@ -8,5 +8,5 @@ export function makeBoard(seed) {
   const puzzle = generate(seeded(seed), rules);
   return { ...puzzle, steps: walkthrough(puzzle, rules).steps };
 }
-// A board that shows the idea early: its second clue settles six suspects.
-export const FIRST = 'sign 12';
+// A board that shows the idea early: its first two clues settle six suspects, with short proofs.
+export const FIRST = 'sign 28';

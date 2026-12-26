@@ -78,6 +78,6 @@ The puzzles on the site are generated, not copied from the real games. The Clues
 
 ## Under the hood
 
-There is no framework and no build step. The solvers never touch the page, so the tests run them directly. 21 tests cover them, including one that checks the look-ahead search against a plain search of every guess.
+There is no framework and no build step. The solvers never touch the page, so the tests run them directly. 23 tests cover them. One checks the look-ahead search against a plain search of every guess. Another reads each generated clue straight off the board, to catch a clue that is false.
 
 The demo on this page runs the project's own Clues generator and solver, and both Wordle solvers. This project is not affiliated with the makers of the games.

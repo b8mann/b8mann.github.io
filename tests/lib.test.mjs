@@ -151,3 +151,12 @@ test('clues demo: the first board is settled without a guess, and every step can
   assert.equal(end.known.size, 20);
   for (const [p, label] of end.known) assert.equal(label, board.labels[p]);
 });
+
+test('clues demo: every clue on the first board and on new boards is true, read straight off the board', async () => {
+  const { makeBoard, FIRST } = await import('../src/lib/solver-demo/clues-board.js');
+  const { isTrue } = await import('./clues-plain.js');
+  for (const seed of [FIRST, ...Array.from({ length: 60 }, (_, i) => `true ${i}`)]) {
+    const board = makeBoard(seed);
+    board.clues.forEach((text, p) => { if (text) assert.ok(isTrue(text, p, board.people, board.labels), `${seed}: ${text}`); });
+  }
+});
