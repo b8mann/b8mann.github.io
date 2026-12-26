@@ -15,18 +15,16 @@ const projects = await getProjects();
 <Base title={`${profile.name}, portfolio`} description={profile.intro} theme="#ffffff">
   <main id="main">
     <section class="sign sign-plain" data-sign>
-      <div class="split">
-        <div>
-          <div class="who">
-            <img src="/portrait.jpg" alt={`${profile.name} in front of Cologne Cathedral`} width="344" height="430" />
-            <h1>{profile.name}</h1>
-          </div>
+      <div class="split opening">
+        <div class="me">
+          <h1>{profile.name}</h1>
           <p class="lede">{profile.intro}</p>
           <p class="actions tight">
             <a class="btn solid" href={profile.cv} {...away}><Icon name="file-text" />Open CV (PDF)</a>
             <a class="btn" href="#experience"><Icon name="briefcase" />Experience</a>
             <a class="btn" href="#contact"><Icon name="envelope-simple" />Contact</a>
           </p>
+          <img class="standing" src="/standing.webp" alt={`${profile.name}, smiling, in a long dark coat`} width="640" height="840" />
         </div>
         <Problems projects={projects} />
       </div>
@@ -119,8 +117,29 @@ const projects = await getProjects();
 </script>
 <style>
   h1 { font-size: calc(clamp(3.5rem, 8vw, 6rem) * var(--display-scale)); line-height: 0.95; }
-  .who { display: grid; gap: 1.75rem; }
-  .who img { width: 12rem; height: auto; border-radius: 1.1rem; }
+  /* The photo stands on the sign's border, or behind the first project panel on narrower screens. */
+  .standing { position: absolute; object-fit: cover; object-position: top; pointer-events: none; }
+  .opening > :global(ul), .me > :not(.standing) { position: relative; z-index: 1; }
+  @media (min-width: 75.01rem) {
+    .opening { position: static; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) minmax(0, 30rem); column-gap: 1.5rem; }
+    .opening > :global(ul) { grid-column: 3; }
+    .opening > :global(ul a) { padding: 1.05rem 1.4rem; }
+    .opening > :global(ul strong) { font-size: 2.1rem; }
+    .standing { left: 50%; bottom: calc(clamp(0.5rem, 1.1vw, 1rem) + clamp(3px, 0.4vw, 6px) - 1px); width: auto; height: min(78svh, 38vw, 42rem); aspect-ratio: 640 / 840; translate: -60% 0; }
+  }
+  @media (max-width: 75rem) {
+    .opening { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .me { position: relative; min-height: 19rem; padding: 0 16rem 2rem 0; }
+    .standing { right: 0; bottom: 0; width: 14.5rem; height: 19rem; }
+  }
+  @media (max-width: 40rem) {
+    .me { padding: 0 0 1.5rem; }
+    .me .tight { flex-direction: column; align-items: start; }
+    .standing { right: -0.5rem; width: 11.5rem; height: 13.8rem; }
+  }
+  @media (max-width: 23rem) {
+    .standing { right: -1.5rem; width: 9rem; height: 9rem; }
+  }
   .tight { gap: 0.6rem; }
   .tight .btn { padding-inline: 1.1rem; }
   .solo { grid-template-columns: minmax(0, 48rem); justify-content: start; }
@@ -159,8 +178,6 @@ const projects = await getProjects();
   .marks > span { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.75rem 0.25rem; border: 3px solid var(--ink); border-radius: 0.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
   .route ul { display: grid; gap: 0.45rem; margin-top: 0.75rem; max-width: 40rem; }
   @media (max-width: 56rem) {
-    .who { grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; align-items: center; }
-    .who img { width: clamp(4.5rem, 64vw - 8.25rem, 8rem); }
     .career, .pair > div { grid-template-columns: minmax(0, 1fr); }
     .pair .headline, .pair .live-note { grid-area: auto; }
     .pair .lede { margin-top: 1.5rem; }

@@ -29,7 +29,7 @@ Add a Markdown file to `src/content/projects/`. The panel at the top of the home
 | `repo`, `live` | Optional links; each adds a button |
 | `video` | Optional, such as `/media/jedify.mp4` for a file in `public/media/` |
 
-Your photo is `public/portrait.jpg`, cropped to 4:5 with its metadata removed. Your details, experience and skills are in `src/data/profile.ts`. The CV is `public/Pratik-Shah-CV.pdf`.
+Your photo is `public/standing.webp`, a cutout on a clear background with its metadata removed. Your details, experience and skills are in `src/data/profile.ts`. The CV is `public/Pratik-Shah-CV.pdf`.
 
 The solver demo runs code and word lists copied from [daily-game-solvers](https://github.com/b8mann/daily-game-solvers): everything in `src/lib/solver-demo/` except the `*-demo.js`, `clues-board.js` and `clues-worker.js` files, and `public/solver/`. Copy them again when that project changes. `tests/clues-plain.js` is its `test/plain.js`, which checks that every generated clue is true.
 
