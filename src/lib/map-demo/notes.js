@@ -19,12 +19,13 @@
 // It also copes with the messier things people paste:
 //   - several names on one line: "Atlas, Native, Sago House, Jigger & Pony"
 //     or "Bars: Atlas; Native; Sago House"
+//   - a label and one place on a line: "dessert: Cloud Nine Gelato"
 //   - chat exports: "[12/03/24, 21:14] Priya: Atlas bar" loses its prefix
 //   - emoji used as bullets ("📍 Atlas") or as decoration ("☕ Cafes")
 //   - several map links on one line: one place per link
 // (Tables, spreadsheets and map files are read by importers.js.)
 
-import { keywordCategories } from './categories.js';
+import { keywordCategories, canonicalLabel, groupOf } from './categories.js';
 import { parseScore } from './util.js';
 
 const BULLET = /^(?:[-*+•◦▪▫‣⁃·–—>]|\d{1,3}[.)]|[a-zA-Z][.)])\s+/;
@@ -34,6 +35,8 @@ const GENERIC_HEADING = /\b(places?|spots?|lists?|try|want|wish ?list|to ?do|tod
 const RATING = /\d{1,2}(?:\.\d)?\s*\/\s*(?:5|10)\b/;
 const URL_RE = /https?:\/\/[^\s<>()]+/i;
 const VISITED_HEADING = /^(been|visited|done|tried|went|completed)\b/i;
+// "Label: something" on one line.
+const HEADED = /^([^:,;]{2,30}):\s+(.+)$/;
 const URL_ALL = /https?:\/\/[^\s<>()]+/gi;
 // "[12/03/2024, 21:14:05] Name: ", "12/03/24, 9:14 pm - Name: ", "2024-03-12 21:14 - Name: "
 const CHAT_PREFIX = /^\u200e?\[?\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4},?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[ap]\.?m\.?)?\]?\s*(?:[-–]\s*)?(?:[^:\n]{1,40}:\s+)?/i;
@@ -82,6 +85,12 @@ export function sectionLabels(title) {
     return { section, categories: [section[0].toUpperCase() + section.slice(1)], done };
   }
   return { section, categories: cats, done };
+}
+
+/** Is this just a label ("dessert", "Cafés", "Been"), and not the name of a place ("Cafe Mariam")? */
+function isLabel(title) {
+  const t = cleanText(title).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return groupOf(canonicalLabel(t)) !== 'yours' || (VISITED_HEADING.test(t) && !/\s/.test(t));
 }
 
 function cleanText(s) {
@@ -215,7 +224,7 @@ export function parseNotes(text) {
     s = s.trim();
     const one = { text: s, bullet, done, indent, raw: line.trim() };
     // "Bars: Atlas, Native, Sago House" → a heading and three places.
-    const headed = s.match(/^([^:,;]{2,30}):\s+(.+)$/);
+    const headed = s.match(HEADED);
     const afterHead = headed ? splitList(headed[2]) : null;
     if (afterHead) return [{ heading: cleanText(headed[1]), indent }, ...afterHead.map((t) => ({ ...one, text: t, bullet: true, raw: t }))];
     const parts = splitList(s);
@@ -239,24 +248,7 @@ export function parseNotes(text) {
     last = null;
   };
 
-  content.forEach((p, i) => {
-    if (p.heading != null) return setSection(p.heading);
-    const next = content[i + 1];
-    const hasUrl = URL_RE.test(p.text);
-    const isSubLine = !!last && p.indent > last.indent;
-    const looksLikeHeading =
-      !p.bullet && !hasUrl && !isSubLine &&
-      (/:$/.test(p.text) || bulleted || (next && next.bullet));
-    if (looksLikeHeading) return setSection(p.text);
-
-    // A more-indented line under a place is a note about that place.
-    if (last && p.indent > last.indent && !hasUrl) {
-      const extra = cleanText(p.text);
-      if (extra) last.item.note = [last.item.note, extra].filter(Boolean).join('. ').slice(0, NOTE_MAX);
-      if (p.done) last.item.done = true;
-      return undefined;
-    }
-
+  const addPlace = (p) => {
     // "Name – note https://link more note": words after the link are a note too.
     const urlMatch = p.text.match(URL_RE);
     const url = urlMatch ? urlMatch[0].replace(/[.,;]+$/, '') : '';
@@ -265,7 +257,7 @@ export function parseNotes(text) {
     const split = splitNameAndNote(cleanText(before));
     const { name, area } = split;
     const note = [split.note, after].filter(Boolean).join('. ');
-    if (!name && !url) return undefined;
+    if (!name && !url) return;
     const item = {
       name,
       note: note.slice(0, NOTE_MAX),
@@ -279,6 +271,39 @@ export function parseNotes(text) {
     };
     items.push(item);
     last = { item, indent: p.indent };
+  };
+
+  content.forEach((p, i) => {
+    if (p.heading != null) return setSection(p.heading);
+    const next = content[i + 1];
+    const headed = p.text.match(HEADED);
+    // "dessert: Cloud Nine Gelato" → a place under that label. On a bullet the
+    // label is for that place only; on a plain line it is a heading as well.
+    if (headed && isLabel(headed[1]) && !(last && p.indent > last.indent)) {
+      const before = [section, sectionCats, sectionDone];
+      setSection(headed[1]);
+      addPlace({ ...p, text: headed[2] });
+      if (p.bullet) [section, sectionCats, sectionDone] = before;
+      // Bullets indented under a plain line are places of their own, not notes.
+      else if (next && next.bullet && next.indent > p.indent) last = null;
+      return undefined;
+    }
+    const hasUrl = URL_RE.test(p.text);
+    const isSubLine = !!last && p.indent > last.indent;
+    const looksLikeHeading =
+      !p.bullet && !hasUrl && !isSubLine &&
+      (/:$/.test(p.text) || (next && next.bullet) || (bulleted && !headed)); // "Burnt Ends: great steak" is a place
+    if (looksLikeHeading) return setSection(p.text);
+
+    // A more-indented line under a place is a note about that place.
+    if (last && p.indent > last.indent && !hasUrl) {
+      const extra = cleanText(p.text);
+      if (extra) last.item.note = [last.item.note, extra].filter(Boolean).join('. ').slice(0, NOTE_MAX);
+      if (p.done) last.item.done = true;
+      return undefined;
+    }
+
+    addPlace(p);
     return undefined;
   });
 

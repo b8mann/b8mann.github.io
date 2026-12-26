@@ -104,6 +104,11 @@ test('the scribbled note in the demo is read in full', () => {
   assert.deepEqual(places.filter((p) => p.status === 'done').map((p) => p.name), ['Salt Union']);
 });
 
+test('a category with one place after the colon keeps the place', () => {
+  const { places } = readPlaces('dessert: Cloud Nine Gelato');
+  assert.deepEqual(places.map((p) => p.name), ['Cloud Nine Gelato']);
+});
+
 test('every sample is read in full', () => {
   const n = readPlaces(SAMPLES.notes), c = readPlaces(SAMPLES.chat), t = readPlaces(SAMPLES.sheet);
   assert.deepEqual([n.missing, c.missing, t.missing], [[], [], []]);
