@@ -1,0 +1,28 @@
+---
+import { profile } from '../data/profile';
+---
+<section class="sign sign-plain about" id="about" data-sign>
+  <div class="text">
+    <h2 class="headline">About me</h2>
+    <p class="lede">{profile.about}</p>
+  </div>
+  <div class="photos">
+    <img src="/ice-lake.webp" alt={`${profile.name} walking across a frozen lake towards snowy mountains at sunset`} width="900" height="1800" loading="lazy" />
+    <img src="/skiing.webp" alt={`${profile.name} in a ski helmet and goggles, arms crossed, beside a pair of skis`} width="900" height="1800" loading="lazy" />
+  </div>
+</section>
+<style>
+  /* The photos fill the sign's frame, with the frame's own line between them. */
+  .about { --edge: clamp(0.5rem, 1.1vw, 1rem); --line: clamp(3px, 0.4vw, 6px); --in: calc(var(--edge) + var(--line) - 1px); --corner: calc(clamp(1.25rem, 2.4vw, 2.25rem) - var(--line)); }
+  .text { width: 100%; max-width: 84rem; margin-inline: auto; }
+  .text .lede { max-width: 30rem; }
+  .photos { position: absolute; inset: var(--in) var(--in) var(--in) 50%; display: grid; grid-template-columns: 1fr 1fr; gap: var(--line); padding-left: var(--line); overflow: hidden; border-radius: 0 var(--corner) var(--corner) 0; background: var(--ink); }
+  img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 70%; }
+  @media (min-width: 56.01rem) {
+    .text .lede { max-width: min(30rem, 50vw - var(--gutter) - 3rem); }
+  }
+  @media (max-width: 56rem) {
+    .about { padding-bottom: var(--in); align-content: start; min-height: 0; }
+    .photos { position: relative; inset: auto; margin: 2.5rem calc(var(--in) - var(--gutter)) 0; height: min(110vw, 40rem); padding: var(--line) 0 0; border-radius: 0 0 var(--corner) var(--corner); }
+  }
+</style>
