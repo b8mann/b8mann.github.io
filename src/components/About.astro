@@ -13,6 +13,10 @@ const { name, about } = profile;
     <img class="angel" src="/about/angel.webp" alt={`${name} lying in the snow with arms spread`} width="868" height="473" loading="lazy" />
   </div>
 </section>
+<script>
+  import { playAbout } from '../lib/about-play.js';
+  playAbout(document.querySelector<HTMLElement>('.about')!);
+</script>
 <style>
   /* The page turns to snow. The figures get larger towards the bottom, as if nearer. */
   .about::after { content: ''; position: absolute; inset: 0; z-index: 0; background: url('/about/snow.webp') center / cover; mask: linear-gradient(transparent, #000 22%); }
@@ -24,6 +28,10 @@ const { name, about } = profile;
   .walker { height: min(40%, 22vw); left: 20%; top: 5%; }
   .skier { height: min(80%, 41vw); right: 0; top: 9%; }
   .angel { width: 46%; left: 3%; bottom: 4%; }
+  /* Snow drawn by the script: marks under the figures, puffs over them. */
+  .scene :global(canvas) { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .scene:global(.waiting-snow) img, .scene:global(.waiting-snow) :global(.piece) { opacity: 0; }
+  .scene:has(:global(canvas)) img { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   @media (min-width: 56.01rem) {
     .text .lede { max-width: min(30rem, 42vw - var(--gutter)); }
   }

@@ -48,6 +48,7 @@ export function startTurns() {
     t.to.classList.toggle('waiting', t.near && p < take);
     t.to.classList.toggle('clear', t.over && p >= take && p < end);
     t.to.classList.toggle('arriving', p >= take && p < 1);
+    if (p > 0.84 && !t.settled) { t.settled = true; t.to.dispatchEvent(new Event('sign:settled')); }
     fade(t.to, p >= take && p < SETTLED ? part(p, take, SETTLED) : 1);
   }
 

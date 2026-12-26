@@ -12,5 +12,6 @@ Everyday problems: each project opens with the problem it solves, and its demo i
 - **Demos** show the project's real idea using its real logic, drawn as part of the sign.
 - **Motion.** Things move only when the visitor acts.
 - **Turns.** Scrolling from one sign to the next plays a short scene made from the two signs' own backgrounds: a map unfolds, its contours settle into dunes, a sun becomes the tablecloth, a crossword fills in, snow drifts up, night falls. Never the same one twice, no added waiting, and plain scrolling with reduced motion. They are in `src/lib/turns/`.
+- **About me's cutouts** arrive once, in under three seconds, and again when pressed: one walks in leaving footprints, one glides in and the skis and poles stick in after, one drops into the snow. Each cutout moves whole; never bend or change the person.
 - **Copy.** A project's headline is a problem someone would say out loud, as a question. The line under it answers. On the home page that is one line with the method in it, then the stack, so a recruiter can skim it on a phone. Say each thing once. Project pages include what failed and what is unproven.
 - **Avoid** cards inside signs, gradients and shadows used as decoration, labels above headings, and dark-with-neon.
