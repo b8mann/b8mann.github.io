@@ -125,7 +125,7 @@ test('a Friday bar is still open after midnight', () => {
 test('solver demo: both methods find the sample words, and the verdict is right', async () => {
   const { walkthrough } = await import('../src/lib/solver-demo/fiveletter.js');
   const { lookAhead } = await import('../src/lib/solver-demo/fiveletter-tree.js');
-  const { verdict } = await import('../src/lib/solver-demo/demo.js');
+  const { verdict } = await import('../src/lib/solver-demo/wordle-demo.js');
   const { readFileSync } = await import('node:fs');
   const read = (f) => readFileSync(new URL(`../public/solver/${f}`, import.meta.url), 'utf8').trim();
   const everyday = read('everyday.txt').split('\n'), all = read('all.txt').split('\n'), opening = JSON.parse(read('opening.json'));
@@ -135,4 +135,14 @@ test('solver demo: both methods find the sample words, and the verdict is right'
   }
   assert.match(verdict('steer', 8, 3), /so the greedy method loses/);
   assert.doesNotMatch(verdict('music', 3, 4), /limit/);
+});
+
+test('clues demo: the first board is settled without a guess, and every step can be shown', async () => {
+  const { makeBoard, FIRST } = await import('../src/lib/solver-demo/clues-board.js');
+  const { viewAt } = await import('../src/lib/solver-demo/clues-demo.js');
+  const board = makeBoard(FIRST);
+  for (let k = 1; k <= board.steps.length; k++) assert.ok(viewAt(board, k).quotes.every((q) => q.text));
+  const end = viewAt(board, board.steps.length);
+  assert.equal(end.known.size, 20);
+  for (const [p, label] of end.known) assert.equal(label, board.labels[p]);
 });

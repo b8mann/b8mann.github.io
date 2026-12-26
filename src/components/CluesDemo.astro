@@ -1,0 +1,64 @@
+---
+import Icon from './Icon.astro';
+import { makeBoard, FIRST } from '../lib/solver-demo/clues-board.js';
+const board = makeBoard(FIRST);
+---
+<div class="clues" data-clues>
+  <script type="application/json" is:inline data-board set:html={JSON.stringify(board)} />
+  <div class="cards" role="group" aria-label="20 suspects in 5 rows and 4 columns, A to D">
+    <span />{[...'ABCD'].map((c) => <span class="axis" aria-hidden="true">{c}</span>)}
+    {board.people.map((p, i) => (<>
+      {i % 4 === 0 && <span class="axis" aria-hidden="true">{i / 4 + 1}</span>}
+      <button type="button" data-card disabled class:list={['card', i === board.start ? board.labels[i] : 'unknown']}>
+        <span class="mark ok"><Icon name="check-circle" /></span><span class="mark no"><Icon name="x-circle" /></span>
+        <b>{p.name}</b><small>{p.profession}</small>
+      </button>
+    </>))}
+  </div>
+  <p class="key"><span><i class="innocent" />Innocent</span><span><i class="criminal" />Criminal</span><span><i class="evidence" />Clue in use</span><span class="step" data-step /></p>
+  <div class="buttons">
+    <button class="btn solid" type="button" data-next disabled>Next step</button>
+    <button class="btn" type="button" data-play disabled>Play</button>
+    <button class="btn" type="button" data-new disabled>New board</button>
+  </div>
+  <div class="status" data-status role="status"></div>
+</div>
+<style>
+  .clues { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .cards { display: grid; grid-template-columns: 1rem repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
+  .axis { place-self: center; font-size: 1rem; font-weight: 700; line-height: 1; }
+  .card { position: relative; display: grid; align-content: center; min-height: 3.6rem; padding: 0.4rem 0.7rem; border: 3px solid currentColor; border-radius: 0.6rem; background: none; text-align: left; line-height: 1.15; cursor: pointer; }
+  .card:disabled { cursor: default; }
+  .card b { font-size: 1.15rem; }
+  .card small { font-size: 0.95rem; }
+  .card.unknown { border-color: rgb(255 255 255 / 0.55); }
+  .card.innocent { background: var(--white); border-color: var(--white); color: var(--field); }
+  .card.criminal { background: var(--ink); border-color: var(--ink); color: var(--white); }
+  .card.evidence { border-color: var(--yellow); }
+  .card.target { outline: 4px solid var(--yellow); outline-offset: 2px; }
+  .mark { position: absolute; right: 0.45rem; top: 0.45rem; display: none; font-size: 1.3rem; line-height: 0; }
+  .innocent .ok, .criminal .no { display: block; }
+  .key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 1rem; }
+  .key span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .key i { width: 1.1rem; aspect-ratio: 1; border: 3px solid; border-radius: 0.3rem; }
+  .key i.innocent { background: var(--white); }
+  .key i.criminal { background: var(--ink); border-color: var(--ink); }
+  .key i.evidence { border-color: var(--yellow); }
+  .step { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .buttons .btn { padding-inline: 1.1rem; }
+  .status { min-height: 14.5rem; }
+  .status :global(.title) { font-size: 1.5rem; font-weight: 700; }
+  .status :global(blockquote) { margin: 0.5rem 0; line-height: 1.35; }
+  .status :global(.count) { margin-top: 0.5rem; font-weight: 600; }
+  @media (max-width: 30rem) {
+    .cards { grid-template-columns: 0.7rem repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
+    .buttons { gap: 0.4rem; }
+    .buttons .btn { padding-inline: 0.7rem; }
+    .card { padding: 0.35rem 0.45rem; border-width: 2px; }
+    .card b { font-size: 1rem; }
+    .card small { font-size: 0.8rem; }
+    .mark { right: 0.25rem; top: 0.25rem; font-size: 1rem; }
+    .status { min-height: 18.5rem; }
+  }
+</style>

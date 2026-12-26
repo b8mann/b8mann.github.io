@@ -1,66 +1,47 @@
 ---
-const boards = [
-  { id: 'greedy', name: 'Greedy', note: 'Guesses the likeliest word' },
-  { id: 'ahead', name: 'Looking ahead', note: 'Plans the shortest game' },
-];
-const words = ['steer', 'light', 'music'];
+import CluesDemo from './CluesDemo.astro';
+import WordleDemo from './WordleDemo.astro';
+import { away } from '../data/profile';
+const app = 'https://b8mann.github.io/daily-game-solvers/';
+const more = [['Sudoku', 'sudoku'], ['Pangram Hunt', 'pangram'], ['Alphaguess', 'alphaguess']];
 ---
-<div class="solver" data-solver>
-  <form>
-    <label for="solver-word">Hide a five-letter word</label>
-    <div class="ask">
-      <input id="solver-word" type="text" value={words[0]} maxlength="5" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" />
-      <button class="btn solid" type="submit">Solve it</button>
-    </div>
-    <p class="picks">Or try {words.map((w, i) => <button type="button" data-word={w} aria-pressed={String(i === 0)}>{w}</button>)}</p>
-  </form>
-  <div class="boards">
-    {boards.map((b) => (
-      <section data-board={b.id} aria-label={b.name}>
-        <h3>{b.name}</h3>
-        <p>{b.note}</p>
-        <p class="left" aria-hidden="true">Words left</p>
-        <ol>{Array.from({ length: 6 }, () => <li><span class="word">{Array.from({ length: 5 }, () => <i />)}</span><span class="n" /></li>)}</ol>
-      </section>
-    ))}
+<div class="solvers" data-solvers>
+  <div class="modes" role="group" aria-label="Game">
+    <button type="button" data-pick="clues" aria-pressed="true">Clues by Sam</button>
+    <button type="button" data-pick="wordle" aria-pressed="false">Wordle</button>
   </div>
-  <p class="key" aria-hidden="true"><span><i class="right" />Right place</span><span><i class="elsewhere" />Wrong place</span><span><i class="absent" />Not in it</span></p>
-  <p class="status" data-status role="status">Loading the word list…</p>
+  <div data-panel="clues"><CluesDemo /></div>
+  <div data-panel="wordle" hidden><WordleDemo /></div>
+  <p class="more">It also solves {more.map(([name, id], i) => <>{i === 2 ? ' and ' : i ? ', ' : ''}<a href={`${app}#${id}`} {...away}>{name}</a></>)}.</p>
 </div>
 <script>
-  // The word lists load only when the demo is close to the screen.
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      io.unobserve(e.target);
-      import('../lib/solver-demo/demo.js').then((m) => m.mountSolverDemo(e.target as HTMLElement));
-    }
-  }, { rootMargin: '900px' });
-  document.querySelectorAll('[data-solver]').forEach((el) => io.observe(el));
+  const mounts: Record<string, (el: HTMLElement) => Promise<void>> = {
+    clues: (el) => import('../lib/solver-demo/clues-demo.js').then((m) => m.mountCluesDemo(el)),
+    wordle: (el) => import('../lib/solver-demo/wordle-demo.js').then((m) => m.mountWordleDemo(el)),
+  };
+  document.querySelectorAll<HTMLElement>('[data-solvers]').forEach((root) => {
+    const ready = new Set<string>();
+    const show = (id: string) => {
+      root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== id; });
+      root.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === id)));
+      if (ready.has(id)) return;
+      ready.add(id);
+      mounts[id](root.querySelector<HTMLElement>(`[data-${id}]`)!);
+    };
+    root.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => show(b.dataset.pick!)));
+    // Each demo's code loads when it is close to the screen, and the word lists only for Wordle.
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      show('clues');
+    }, { rootMargin: '900px' });
+    io.observe(root);
+  });
 </script>
 <style>
-  .solver { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; width: 100%; max-width: 40rem; margin-inline: auto; }
-  label { display: block; font-size: 1.35rem; font-weight: 600; }
-  .ask { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
-  input { flex: 1; min-width: 0; min-height: 3.25rem; padding: 0 1rem; border: 3px solid currentColor; border-radius: 0.8rem; background: none; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.12em; }
-  .picks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 0.4rem; }
-  .picks button { min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
-  .picks button[aria-pressed='true'] { text-decoration-thickness: 0.2em; }
-  .boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 2.5rem); }
-  h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
-  section > p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.3; }
-  .left { text-align: right; }
-  ol { display: grid; gap: 0.35rem; margin-top: 0.35rem; }
-  li { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; align-items: center; gap: 0.4rem; }
-  .word { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.2rem; }
-  .word > i, .key i { display: grid; place-items: center; aspect-ratio: 1; border: 2px solid rgb(255 255 255 / 0.35); border-radius: 0.3rem; font: 700 clamp(0.95rem, 1.7vw, 1.4rem)/1 var(--text-face); text-transform: uppercase; }
-  .solver :global(i.absent) { border-color: currentColor; }
-  .solver :global(i.right) { border-color: var(--white); background: var(--white); color: var(--field); }
-  .solver :global(i.elsewhere) { border-color: var(--yellow); border-radius: 50%; background: var(--yellow); color: var(--ink); }
-  .n { font-size: 1rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
-  .key { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; font-size: 1rem; }
-  .key span { display: inline-flex; align-items: center; gap: 0.45rem; }
-  .key i { width: 1.15rem; }
-  .status { min-height: 3.1em; font-size: 1.2rem; font-weight: 600; }
-  @media (max-width: 30rem) { li { grid-template-columns: minmax(0, 1fr) 2.6rem; gap: 0.25rem; } .word { gap: 0.1rem; } .word > i { border-radius: 0.2rem; font-size: 0.85rem; } .word > :global(i.elsewhere) { border-radius: 50%; } .n { font-size: 0.9rem; } section > p:not(.left) { min-height: 2.6em; } }
+  .solvers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; width: 100%; max-width: 40rem; margin-inline: auto; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; border: 3px solid currentColor; border-radius: 0.8rem; overflow: hidden; }
+  .modes button { min-height: 2.9rem; border: 0; background: none; font-weight: 700; cursor: pointer; }
+  .modes button[aria-pressed='true'] { background: var(--on); color: var(--field); }
+  .modes button:focus-visible { outline-offset: -7px; }
 </style>

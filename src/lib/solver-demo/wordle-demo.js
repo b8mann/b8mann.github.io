@@ -28,7 +28,7 @@ function load() {
   return data;
 }
 
-export function mountSolverDemo(root) {
+export function mountWordleDemo(root) {
   const form = root.querySelector('form'), input = root.querySelector('input'), status = root.querySelector('[data-status]');
   const boards = ['greedy', 'ahead'].map((k) => [...root.querySelectorAll(`[data-board="${k}"] li`)]);
   const picks = [...root.querySelectorAll('[data-word]')];

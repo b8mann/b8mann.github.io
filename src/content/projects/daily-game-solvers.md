@@ -4,8 +4,8 @@ order: 3
 sign: teal
 icon: puzzle-piece
 label: Daily puzzles, explained
-headline: Watch a puzzle get solved, and see why
-summary: "Daily Game Solvers works through five daily puzzle games one step at a time, and gives the reason for every move. The rules, equations and algorithm sit under each one."
+headline: Name every criminal without one guess
+summary: "Daily Game Solvers reads a board of clues, in the style of Clues by Sam, and proves who is innocent and who is not. It also explains Wordle, Sudoku, Pangram Hunt and Alphaguess, one step at a time."
 status: Prototype. Live to try.
 stack: [JavaScript modules, Web Workers, Python for the first versions, GitHub Pages]
 demo: solver
@@ -16,6 +16,18 @@ live: https://b8mann.github.io/daily-game-solvers/
 ## The idea
 
 Most puzzle solvers hand you the answer. This one shows its working. You step through a solution, and each step says what was ruled out and why. You can also play four of the five games yourself.
+
+## Clues by Sam: proof, not guesswork
+
+Twenty suspects sit in a grid. Each is innocent or a criminal, and every open card gives a true clue. That makes 1,048,576 possible boards, which is small for a computer, so the solver checks them all.
+
+1. A parser turns each clue's sentence into a set of suspects, a count and a comparison.
+2. Every board that breaks the clue is crossed out.
+3. When all the boards left agree about a suspect, that suspect is proved. Their card opens and gives the next clue.
+
+To explain a verdict, the solver assumes the opposite and shows that no board survives. Then it drops clues one at a time and keeps only those the proof needs. That is why some verdicts rest on one clue and others on four.
+
+Each board is stored as a 20-bit number, so counting the criminals in a row or among someone's neighbours takes a few bit operations.
 
 ## Two ways to play Wordle
 
@@ -31,9 +43,7 @@ Most puzzle solvers hand you the answer. This one shows its working. You step th
 
 Greedy does worst on words with many near-twins. For "sears" it needs 13 guesses, because it tries the lookalikes one at a time. Looking ahead spends a guess on telling them apart. It is not better every time: greedy is faster on 658 of the words.
 
-## The other four
-
-**Clues by Sam.** Twenty suspects, each innocent or criminal, make 1,048,576 possible boards. That is small for a computer, so the solver checks them all. A suspect is proved when every board left agrees about them. It then drops clues one by one to find a set with nothing to spare.
+## The other three
 
 **Sudoku.** It uses two rules for as long as they work: a cell with one option left, or a number with one place left. When neither applies, it searches every branch and shows that the other options fail.
 
@@ -53,4 +63,4 @@ The puzzles on the site are generated, not copied from the real games. The Clues
 
 There is no framework and no build step. The solvers never touch the page, so the tests run them directly. 17 tests cover them, including one that checks the look-ahead search against a plain search of every guess.
 
-The demo on this page runs both Wordle solvers from the project. This project is not affiliated with the makers of the games.
+The demo on this page runs the project's own Clues generator and solver, and both Wordle solvers. This project is not affiliated with the makers of the games.
