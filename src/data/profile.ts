@@ -13,7 +13,7 @@ export const profile = {
   intro:
     'Master of Computing student at NUS. Before that, three years building banking and government backend systems at Accenture.',
   about:
-    "Most of what I build starts with something I do. I ride a motorcycle, so I made JediFy. I play daily puzzles, so I wrote solvers for them. I keep long lists of cafes to try, so I made a map. After three years at Accenture, I went back to NUS to get better at AI. When I'm not doing any of that, I'm trying to be somewhere cold with mountains.",
+    "Most of what I build starts with something I do. I ride a motorcycle, so I made JediFy. I play daily puzzles, so I wrote solvers for them. I keep long lists of cafes to try, so I made a map. After three years of backend work at Accenture, I went back to NUS to learn how the AI part works. When I'm not doing any of that, I'm trying to be somewhere cold with mountains.",
 };
 
 export const experience = [

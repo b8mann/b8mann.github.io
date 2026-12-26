@@ -3,7 +3,7 @@
 Everyday problems: each project opens with the problem it solves, and its demo is the answer. Big type and flat colour, one message per section.
 
 - **Signs.** Each section is one flat colour, edge to edge, with an inset border. The site itself is black and white; colour belongs to projects, one each.
-- **Photo.** A cutout that stands on something: the first sign's border, or the first project panel on narrower screens. No boxed portraits. Scenes, as in About me, fill the sign's frame edge to edge.
+- **Photo.** A cutout that stands on something: the first sign's border, or the first project panel on narrower screens. No boxed portraits. Scenes, as in About me, fade out of the page and meet the sign's frame.
 - **Yellow** (`#ffd21f`) is for feedback only: focus, progress and pressed buttons.
 - **Type.** Barlow Condensed 700 for sign text, Barlow for reading. Condensed headings, regular text.
 - **App windows.** A demo of an app with its own look, such as Cafe Finder, keeps that look inside its frame.
