@@ -1,3 +1,4 @@
+import { hold, whenCalm } from './calm.js';
 import { clamp, mix, part, random, smooth, span } from './turns/ease.js';
 
 // The three cutouts arrive in the snow once, and again when pressed. Each moves as a whole; only the snow changes.
@@ -34,7 +35,7 @@ export function playAbout(sign) {
     const W = scene.clientWidth, H = scene.clientHeight, edge = sign.getBoundingClientRect().right - scene.getBoundingClientRect().left;
     const at = (i) => ({ x: i.offsetLeft, y: i.offsetTop, w: i.offsetWidth, h: i.offsetHeight });
     box = { W, H, edge, walker: at(walker), skier: at(skier), angel: at(angel) };
-    const scale = Math.min(devicePixelRatio || 1, 2);
+    const scale = Math.min(devicePixelRatio || 1, 1.5);
     inks = [under, over].map((c) => {
       c.width = Math.round(edge * scale); c.height = Math.round(H * scale); c.style.width = `${edge}px`; c.style.height = `${H}px`;
       const g = c.getContext('2d'); g.scale(scale, scale);
@@ -150,12 +151,14 @@ export function playAbout(sign) {
     for (const g of inks) g.clearRect(0, 0, box.edge, box.H);
     walk(t.walker, back); ski(t.skier, back, front); drop(t.angel, back, front, hop);
     if (Object.keys(t).some((n) => began[n] !== null && t[n] < 1)) frame = requestAnimationFrame(draw);
+    else scene.classList.remove('playing');
   }
   const run = () => { frame ||= requestAnimationFrame(draw); };
 
-  async function arrive() {
-    if (played) return;
-    played = true;
+  // Pictures are decoded and the dent is cut out ahead of time.
+  let made = null;
+  const prepare = () => (made ??= make());
+  async function make() {
     await Promise.allSettled([walker, skier, angel].map((i) => { i.loading = 'eager'; return i.decode(); }));
     [lit, shaded] = ['#fff', `rgb(${SHADE})`].map((colour) => {
       const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -164,6 +167,13 @@ export function playAbout(sign) {
       g.globalCompositeOperation = 'source-in'; g.fillStyle = colour; g.fillRect(0, 0, c.width, c.height);
       return c;
     });
+  }
+  async function arrive() {
+    if (played) return;
+    played = true;
+    hold(3200);
+    await prepare();
+    scene.classList.add('playing');
     measure();
     const now = performance.now();
     for (const n in began) began[n] = now + START[n];
@@ -174,10 +184,13 @@ export function playAbout(sign) {
     if (!played || performance.now() < began[name] + LONG[name]) return;
     hop ||= name === 'angel';
     began[name] = performance.now();
+    hold(LONG[name] + 100);
+    scene.classList.add('playing');
     run();
   });
   onPress(walker, 'walker'); onPress(skier, 'skier'); onPress(skis, 'skier'); onPress(poles, 'skier'); onPress(angel, 'angel');
 
+  sign.addEventListener('sign:near', () => whenCalm(prepare));
   sign.addEventListener('sign:settled', arrive);
   // Reached without a turn, such as scrolling up from the end.
   new IntersectionObserver(([e], io) => {

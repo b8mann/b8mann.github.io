@@ -31,6 +31,7 @@ const { name, about } = profile;
   /* Snow drawn by the script: marks under the figures, puffs over them. */
   .scene :global(canvas) { position: absolute; left: 0; top: 0; pointer-events: none; }
   .scene:global(.waiting-snow) img, .scene:global(.waiting-snow) :global(.piece) { opacity: 0; }
+  .scene:global(.playing) img, .scene:global(.playing) :global(.piece) { will-change: transform, opacity; }
   .scene:has(:global(canvas)) img { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   @media (min-width: 56.01rem) {
     .text .lede { max-width: min(30rem, 42vw - var(--gutter)); }

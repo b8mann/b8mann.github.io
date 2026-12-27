@@ -13,15 +13,12 @@ import { SAMPLES } from '../lib/map-demo/sample.js';
   </div>
 </div>
 <script>
-  // The map library is large, so it loads only when the demo is close to the screen.
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      io.unobserve(e.target);
-      import('../lib/map-demo/demo.js').then((m) => m.mountMapDemo(e.target as HTMLElement));
-    }
-  }, { rootMargin: '900px' });
-  document.querySelectorAll('.map-app').forEach((el) => io.observe(el));
+  // The map library is large, so it loads when the demo is a few screens away, in pauses between scrolling.
+  import { whenCalm, whenNear } from '../lib/calm.js';
+  document.querySelectorAll<HTMLElement>('.map-app').forEach((el) => whenNear(el, async () => {
+    const { mountMapDemo } = await import('../lib/map-demo/demo.js');
+    whenCalm(() => mountMapDemo(el));
+  }));
 </script>
 <style is:global>
   /* On the cafe napkin: a scribbled note, and a map cut out along the coast. */

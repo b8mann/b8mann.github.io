@@ -15,6 +15,7 @@ const more = [['Sudoku', 'sudoku'], ['Pangram Hunt', 'pangram'], ['Alphaguess', 
   <p class="more">It also solves {more.map(([name, id], i) => <>{i === 2 ? ' and ' : i ? ', ' : ''}<a href={`${app}#${id}`} {...away}>{name}</a></>)}.</p>
 </div>
 <script>
+  import { whenNear } from '../lib/calm.js';
   const mounts: Record<string, (el: HTMLElement) => Promise<void>> = {
     clues: (el) => import('../lib/solver-demo/clues-demo.js').then((m) => m.mountCluesDemo(el)),
     wordle: (el) => import('../lib/solver-demo/wordle-demo.js').then((m) => m.mountWordleDemo(el)),
@@ -30,12 +31,7 @@ const more = [['Sudoku', 'sudoku'], ['Pangram Hunt', 'pangram'], ['Alphaguess', 
     };
     root.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => show(b.dataset.pick!)));
     // Each demo's code loads when it is close to the screen, and the word lists only for Wordle.
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      show('clues');
-    }, { rootMargin: '900px' });
-    io.observe(root);
+    whenNear(root, () => show('clues'));
   });
 </script>
 <style>
