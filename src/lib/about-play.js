@@ -2,12 +2,15 @@ import { hold, whenCalm } from './calm.js';
 import { clamp, mix, part, random, smooth, span } from './turns/ease.js';
 
 // The three cutouts arrive in the snow once, and again when pressed. Each moves as a whole; only the snow changes.
-const LONG = { walker: 1700, skier: 1750, angel: 1500 };
-const START = { walker: 0, skier: 250, angel: 1050 };
+const LONG = { walker: 1700, skier: 1750, angel: 1500, note: 1200 };
+const START = { walker: 0, skier: 250, angel: 1050, note: 2500 };
 const STEPS = 7, LAND = 0.3;
 // Where things touch the snow, as fractions of each picture.
 const FEET = [0.47, 0.93], BOOTS = [[0.32, 0.87], [0.585, 0.925]], SKIS = [0.094, 0.82], POLES = [0.8, 0.945];
 const SHADE = '118 138 168';
+// "tap me", as a finger would trace it: one line per stroke, 128 wide, the baseline at 0.
+const NOTE = ['M6-32C5-20 4-8 7-2 9 1 13 0 15-3', 'M-2-21 14-23', 'M36-17C30-23 20-18 20-9 20 0 30 1 35-8L36-18C35-10 35-3 40-1', 'M47-19C48-8 47 6 46 14', 'M47-12C51-21 63-21 63-11 63-1 52 2 47-4',
+  'M80-19C81-12 81-6 80 0', 'M81-11C84-21 92-21 92-12L92 0', 'M92-11C95-21 104-21 104-12 104-6 104-2 107-1', 'M114-10C122-9 130-12 128-17 125-22 114-19 114-9 114 1 124 2 130-4'];
 
 export function playAbout(sign) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -26,9 +29,13 @@ export function playAbout(sign) {
   scene.prepend(under);
   scene.append(over);
   scene.classList.add('waiting-snow');
+  // The words are drawn in the snow; this only makes them answer a tap too.
+  const spot = document.createElement('span');
+  spot.className = 'spot'; spot.setAttribute('aria-hidden', 'true');
+  scene.append(spot);
 
   const next = random(5), dots = Array.from({ length: 96 }, () => ({ a: next() * 6.28, far: 0.35 + next() * 0.65, r: 1.5 + next() ** 2.5 * 9, up: next(), late: next() * 0.12 }));
-  const began = { walker: null, skier: null, angel: null };
+  const began = { walker: null, skier: null, angel: null, note: null };
   let box, inks, lit, shaded, frame = 0, played = false;
 
   function measure() {
@@ -143,13 +150,39 @@ export function playAbout(sign) {
     puff(front, cx, cy, b.w * 0.66, b.h * 0.55, part(t, LAND - 0.01, 0.98), 96, 0.6);
   }
 
+  const strokes = NOTE.map((d) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('d', d);
+    return { path: new Path2D(d), long: line.getTotalLength() };
+  });
+  const total = strokes.reduce((n, s) => n + s.long, 0), whole = new Path2D(NOTE.join(''));
+  /** Words traced in the snow, and left there. */
+  function write(t, g) {
+    if (!t) return;
+    const size = clamp(box.W / 430, 0.74, 1.25);
+    g.save();
+    g.translate(box.W * 0.54, box.H * 0.945); g.rotate(-0.07); g.scale(size, size * 0.86);
+    g.lineCap = g.lineJoin = 'round';
+    // Snow pushed up along the lower edge, the groove, then the deep side of it.
+    for (const [colour, wide, dy] of [['rgb(255 255 255 / 0.95)', 6.4, 1.7], [`rgb(${SHADE} / 0.62)`, 4.6, 0], ['rgb(74 94 128 / 0.5)', 2.2, -0.9]]) {
+      g.save(); g.translate(0, dy); g.strokeStyle = colour; g.lineWidth = wide;
+      if (t >= 1) g.stroke(whole);
+      else {
+        let left = t * total;
+        for (const s of strokes) { if (left <= 0) break; g.setLineDash([Math.min(left, s.long), 999]); g.stroke(s.path); left -= s.long; }
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+
   let hop = false;
   function draw(now) {
     frame = 0;
-    const at = (n) => (began[n] === null ? 0 : clamp((now - began[n]) / LONG[n])), t = { walker: at('walker'), skier: at('skier'), angel: at('angel') };
+    const at = (n) => (began[n] === null ? 0 : clamp((now - began[n]) / LONG[n])), t = { walker: at('walker'), skier: at('skier'), angel: at('angel'), note: at('note') };
     const [back, front] = inks;
     for (const g of inks) g.clearRect(0, 0, box.edge, box.H);
-    walk(t.walker, back); ski(t.skier, back, front); drop(t.angel, back, front, hop);
+    write(t.note, back); walk(t.walker, back); ski(t.skier, back, front); drop(t.angel, back, front, hop);
     if (Object.keys(t).some((n) => began[n] !== null && t[n] < 1)) frame = requestAnimationFrame(draw);
     else scene.classList.remove('playing');
   }
@@ -171,7 +204,7 @@ export function playAbout(sign) {
   async function arrive() {
     if (played) return;
     played = true;
-    hold(3200);
+    hold(3800);
     await prepare();
     scene.classList.add('playing');
     measure();
@@ -188,7 +221,7 @@ export function playAbout(sign) {
     scene.classList.add('playing');
     run();
   });
-  onPress(walker, 'walker'); onPress(skier, 'skier'); onPress(skis, 'skier'); onPress(poles, 'skier'); onPress(angel, 'angel');
+  onPress(walker, 'walker'); onPress(skier, 'skier'); onPress(skis, 'skier'); onPress(poles, 'skier'); onPress(angel, 'angel'); onPress(spot, 'angel');
 
   sign.addEventListener('sign:near', () => whenCalm(prepare));
   sign.addEventListener('sign:settled', arrive);
