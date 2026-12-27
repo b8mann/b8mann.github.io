@@ -2,15 +2,25 @@ import { hold, whenCalm } from './calm.js';
 import { clamp, mix, part, random, smooth, span } from './turns/ease.js';
 
 // The three cutouts arrive in the snow once, and again when pressed. Each moves as a whole; only the snow changes.
-const LONG = { walker: 1700, skier: 1750, angel: 1500, note: 1200 };
+const LONG = { walker: 1700, skier: 1750, angel: 1500, note: 1900 };
 const START = { walker: 0, skier: 250, angel: 1050, note: 2500 };
 const STEPS = 7, LAND = 0.3;
 // Where things touch the snow, as fractions of each picture.
 const FEET = [0.47, 0.93], BOOTS = [[0.32, 0.87], [0.585, 0.925]], SKIS = [0.094, 0.82], POLES = [0.8, 0.945];
 const SHADE = '118 138 168';
-// "tap me", as a finger would trace it: one line per stroke, 128 wide, the baseline at 0.
-const NOTE = ['M6-32C5-20 4-8 7-2 9 1 13 0 15-3', 'M-2-21 14-23', 'M36-17C30-23 20-18 20-9 20 0 30 1 35-8L36-18C35-10 35-3 40-1', 'M47-19C48-8 47 6 46 14', 'M47-12C51-21 63-21 63-11 63-1 52 2 47-4',
-  'M80-19C81-12 81-6 80 0', 'M81-11C84-21 92-21 92-12L92 0', 'M92-11C95-21 104-21 104-12 104-6 104-2 107-1', 'M114-10C122-9 130-12 128-17 125-22 114-19 114-9 114 1 124 2 130-4'];
+// The path the finger takes through "tap me", in the units of its picture (public/about/tap.webp): x, y, x, y, one line per stroke.
+const NOTE = [
+  [22, 10, 19, 25, 18, 42, 22, 55, 31, 57, 38, 50],
+  [6, 31, 19, 27, 38, 20],
+  [69, 37, 61, 30, 50, 35, 45, 47, 50, 58, 60, 56, 68, 46, 71, 34, 70, 47, 74, 58, 81, 54],
+  [90, 27, 92, 44, 89, 62, 90, 81],
+  [92, 36, 101, 25, 112, 29, 113, 40, 105, 51, 93, 49],
+  [131, 31, 134, 44, 132, 59],
+  [134, 43, 141, 29, 149, 31, 150, 43, 148, 56],
+  [150, 41, 158, 26, 167, 29, 168, 41, 171, 54],
+  [181, 42, 191, 40, 201, 32, 196, 23, 186, 25, 179, 38, 183, 51, 193, 53, 204, 45],
+];
+const NOTE_W = 212, NOTE_H = 92;
 
 export function playAbout(sign) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -33,6 +43,7 @@ export function playAbout(sign) {
   const spot = document.createElement('span');
   spot.className = 'spot'; spot.setAttribute('aria-hidden', 'true');
   scene.append(spot);
+  const words = new Image();
 
   const next = random(5), dots = Array.from({ length: 96 }, () => ({ a: next() * 6.28, far: 0.35 + next() * 0.65, r: 1.5 + next() ** 2.5 * 9, up: next(), late: next() * 0.12 }));
   const began = { walker: null, skier: null, angel: null, note: null };
@@ -42,6 +53,9 @@ export function playAbout(sign) {
     const W = scene.clientWidth, H = scene.clientHeight, edge = sign.getBoundingClientRect().right - scene.getBoundingClientRect().left;
     const at = (i) => ({ x: i.offsetLeft, y: i.offsetTop, w: i.offsetWidth, h: i.offsetHeight });
     box = { W, H, edge, walker: at(walker), skier: at(skier), angel: at(angel) };
+    const w = clamp(W * 0.47, 130, 250), h = (w * NOTE_H) / NOTE_W;
+    box.note = { x: W * 0.52, y: H * 0.985 - h, w, h };
+    spot.style.cssText = `left: ${box.note.x}px; top: ${box.note.y}px; width: ${w}px; height: ${h}px`;
     const scale = Math.min(devicePixelRatio || 1, 1.5);
     inks = [under, over].map((c) => {
       c.width = Math.round(edge * scale); c.height = Math.round(H * scale); c.style.width = `${edge}px`; c.style.height = `${H}px`;
@@ -140,7 +154,10 @@ export function playAbout(sign) {
       }
       g.globalAlpha = 1;
       // Clods left around the dent.
-      for (const d of dots.slice(0, 26)) press(g, cx + Math.cos(d.a) * b.w * (0.44 + d.far * 0.2), cy + Math.sin(d.a) * b.h * (0.46 + d.far * 0.22), d.r * 0.34, d.r * 0.26, 0, 0.75 * landed);
+      for (const d of dots.slice(0, 26)) {
+        const x = cx + Math.cos(d.a) * b.w * (0.44 + d.far * 0.2), y = cy + Math.sin(d.a) * b.h * (0.46 + d.far * 0.22);
+        if (x < box.note.x - 6 || y < box.note.y) press(g, x, y, d.r * 0.34, d.r * 0.26, 0, 0.75 * landed);
+      }
     }
     let high = 1 - fall ** 2;
     if (again) high = fall < 1 ? 0.45 * 4 * fall * (1 - fall) : 0;
@@ -150,30 +167,35 @@ export function playAbout(sign) {
     puff(front, cx, cy, b.w * 0.66, b.h * 0.55, part(t, LAND - 0.01, 0.98), 96, 0.6);
   }
 
-  const strokes = NOTE.map((d) => {
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    line.setAttribute('d', d);
-    return { path: new Path2D(d), long: line.getTotalLength() };
+  const strokes = NOTE.map((n) => {
+    const points = [];
+    for (let i = 0; i < n.length; i += 2) points.push([n[i], n[i + 1]]);
+    return { points, long: points.reduce((sum, [x, y], i) => (i ? sum + Math.hypot(x - points[i - 1][0], y - points[i - 1][1]) : 0), 0) };
   });
-  const total = strokes.reduce((n, s) => n + s.long, 0), whole = new Path2D(NOTE.join(''));
-  /** Words traced in the snow, and left there. */
+  const total = strokes.reduce((n, s) => n + s.long, 0), traced = document.createElement('canvas');
+  /** Words dug into the snow with a finger, and left there. The picture holds only the light and shade, so the snow shows through. */
   function write(t, g) {
-    if (!t) return;
-    const size = clamp(box.W / 430, 0.74, 1.25);
-    g.save();
-    g.translate(box.W * 0.54, box.H * 0.945); g.rotate(-0.07); g.scale(size, size * 0.86);
-    g.lineCap = g.lineJoin = 'round';
-    // Snow pushed up along the lower edge, the groove, then the deep side of it.
-    for (const [colour, wide, dy] of [['rgb(255 255 255 / 0.95)', 6.4, 1.7], [`rgb(${SHADE} / 0.62)`, 4.6, 0], ['rgb(74 94 128 / 0.5)', 2.2, -0.9]]) {
-      g.save(); g.translate(0, dy); g.strokeStyle = colour; g.lineWidth = wide;
-      if (t >= 1) g.stroke(whole);
-      else {
-        let left = t * total;
-        for (const s of strokes) { if (left <= 0) break; g.setLineDash([Math.min(left, s.long), 999]); g.stroke(s.path); left -= s.long; }
+    if (!t || !words.naturalWidth) return;
+    const { x, y, w, h } = box.note;
+    if (t < 1) {
+      // Uncover the groove along the finger's path. Loose crumbs settle at the end.
+      const m = traced.getContext('2d');
+      traced.width = words.naturalWidth; traced.height = words.naturalHeight;
+      m.scale(traced.width / NOTE_W, traced.height / NOTE_H);
+      m.lineCap = m.lineJoin = 'round'; m.lineWidth = 17;
+      let left = t * total;
+      for (const s of strokes) {
+        if (left <= 0) break;
+        m.setLineDash([Math.min(left, s.long), 999]); m.beginPath();
+        for (const [px, py] of s.points) m.lineTo(px, py);
+        m.stroke(); left -= s.long;
       }
-      g.restore();
+      m.globalCompositeOperation = 'source-in'; m.drawImage(words, 0, 0, NOTE_W, NOTE_H);
+      g.drawImage(traced, x, y, w, h);
+      g.globalAlpha = part(t, 0.85, 1);
     }
-    g.restore();
+    g.drawImage(words, x, y, w, h);
+    g.globalAlpha = 1;
   }
 
   let hop = false;
@@ -192,7 +214,8 @@ export function playAbout(sign) {
   let made = null;
   const prepare = () => (made ??= make());
   async function make() {
-    await Promise.allSettled([walker, skier, angel].map((i) => { i.loading = 'eager'; return i.decode(); }));
+    words.src = '/about/tap.webp';
+    await Promise.allSettled([words, walker, skier, angel].map((i) => { i.loading = 'eager'; return i.decode(); }));
     [lit, shaded] = ['#fff', `rgb(${SHADE})`].map((colour) => {
       const c = document.createElement('canvas'), g = c.getContext('2d');
       c.width = angel.naturalWidth / 2; c.height = angel.naturalHeight / 2;
@@ -204,7 +227,7 @@ export function playAbout(sign) {
   async function arrive() {
     if (played) return;
     played = true;
-    hold(3800);
+    hold(4500);
     await prepare();
     scene.classList.add('playing');
     measure();
