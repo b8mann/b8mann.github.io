@@ -31,24 +31,35 @@ export function startTurns() {
     el.setAttribute('aria-hidden', 'true');
     document.body.append(el);
     stops[i + 1].style.setProperty('--length', length);
-    return { el, from: signs[i], to: signs[i + 1], stop: stops[i + 1], make, length, take, over, scene: null, shown: 0, near: false };
+    return { el, from: signs[i], to: signs[i + 1], stop: stops[i + 1], make, length, take, over, scene: null, shown: 0, near: false, on: false, leaving: 0 };
   });
 
-  const fade = (sign, value) => {
-    sign.classList.toggle('fading', value < 1);
-    if (value < 1) sign.style.setProperty('--in', value.toFixed(3));
-  };
+  // What arrives, in reading order: a heading, a line of text, a row of buttons, a job, a part of a demo.
+  const LEAVE = 220, STAGGER = 75;
+  for (const { to } of turns) {
+    const pieces = [...to.querySelectorAll('.split > * > *, .route > li, .map-app > *, .about .text > *, .about .scene, .inner > *')].filter((el) => !el.matches('.route, .standing'));
+    pieces.forEach((el, i) => { el.classList.add('arrives'); el.style.setProperty('--wait', `${Math.min(i, 9) * STAGGER}ms`); });
+    to.classList.add('quiet');
+  }
+  function speak(t, on) {
+    if (t.on === on) return;
+    // Going back, the words fade over the scene before the sign is put away.
+    if (t.on && t.near) { t.leaving = performance.now() + LEAVE; setTimeout(ask, LEAVE + 20); }
+    t.on = on;
+    t.to.classList.toggle('quiet', !on);
+  }
   function show(t, p) {
     // Some scenes carry on behind the new sign's words, and only then hand over the background.
     const { take } = t, end = t.over ? SETTLED : take, playing = p > 0.01 && p < end;
     if (t.near) build(t);
     t.el.hidden = !playing;
     if (playing) t.scene?.draw(p / end);
-    t.to.classList.toggle('waiting', t.near && p < take);
-    t.to.classList.toggle('clear', t.over && p >= take && p < end);
-    t.to.classList.toggle('arriving', p >= take && p < 1);
+    speak(t, p >= take);
+    const leaving = p > 0 && p < take && performance.now() < t.leaving;
+    t.to.classList.toggle('waiting', t.near && p < take && !leaving);
+    t.to.classList.toggle('clear', leaving || (t.over && p >= take && p < end));
+    t.to.classList.toggle('arriving', leaving || (p >= take && p < 1));
     if (p > 0.84 && !t.settled) { t.settled = true; t.to.dispatchEvent(new Event('sign:settled')); }
-    fade(t.to, p >= take && p < SETTLED ? part(p, take, SETTLED) : 1);
   }
 
   function build(t) {
@@ -75,7 +86,8 @@ export function startTurns() {
     let again = false;
     turns.forEach((t, i) => {
       const p = clamp(1 - ahead[i] / (H * t.length));
-      if (!near[i] && !t.near) return;
+      // Far below, words wait; far above, they are already there.
+      if (!near[i] && !t.near) { speak(t, ahead[i] < 0); return; }
       t.near = near[i];
       // A wheel moves in steps; ease between them. A finger does not, so follow it exactly.
       t.shown = touch.matches || p <= 0 || p >= 1 || Math.abs(p - t.shown) > 0.35 ? p : t.shown + (p - t.shown) * 0.3;

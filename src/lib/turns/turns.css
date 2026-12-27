@@ -15,10 +15,16 @@
 .turns .sign.waiting { clip-path: inset(0 0 100% 0); }
 .turns .sign.arriving { z-index: 2; }
 .turns .sign.sign.clear { background: none; }
-/* --in stops at these: inherited further, every element in the sign would be restyled on every frame. */
-@property --in { syntax: '<number>'; inherits: false; initial-value: 1; }
-.turns .sign.fading > *, .turns .sign.fading::before { --in: inherit; opacity: var(--in); will-change: opacity; }
-.turns .sign.arriving > * { translate: 0 calc((1 - var(--in)) * 1.75rem); }
+/* The background steps aside while the scene is still showing behind the words. */
+.turns .sign.clear::after { opacity: 0; }
+
+/* The words come in one after another, on their own clock: a quick flick of the thumb still gets a gentle arrival. */
+.turns .arrives, .turns .sign::before, .turns .route::before {
+  transition: opacity 0.75s cubic-bezier(0.3, 0.6, 0.3, 1) var(--wait, 0s), translate 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--wait, 0s);
+}
+.turns .quiet .arrives, .turns .quiet.sign::before, .turns .quiet .route::before { opacity: 0; transition-duration: 0.22s; transition-delay: 0s; }
+.turns .quiet .arrives { translate: 0 1.5rem; }
+@media print { .turns .quiet .arrives { opacity: 1; translate: none; } }
 
 .turn { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 1; overflow: hidden; pointer-events: none; }
 .turn[hidden] { display: none; }
