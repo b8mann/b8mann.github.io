@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import CvEntry from '../components/CvEntry.astro';
+import { away, profile } from '../data/profile';
+import { certifications, education, experience, projects, school, skills, summary } from '../data/cv.js';
+
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, '');
+const [mail] = profile.emails;
+---
+<Base title={`${profile.name}, CV`} description={`The CV of ${profile.name}: ${profile.intro}`} theme="#ffffff">
+  <main id="main" class="on-white">
+    <nav aria-label="Site"><a href="/">{profile.name}</a> / CV</nav>
+    <header>
+      <h1>{profile.name}</h1>
+      <ul>
+        <li><a href={`mailto:${mail.address}`}>{mail.address}</a></li>
+        <li><a href={profile.github} {...away}>{bare(profile.github)}</a></li>
+        <li><a href={profile.linkedin} {...away}>{bare(profile.linkedin)}</a></li>
+        <li>Singaporean</li>
+      </ul>
+      <a class="btn" href={profile.cvFile} download><Icon name="download-simple" />Download PDF</a>
+    </header>
+    <section>
+      <h2>Summary and skills</h2>
+      <p>{summary}</p>
+      <dl>{skills.map(([name, list]) => <div><dt>{name}</dt><dd>{list}</dd></div>)}</dl>
+    </section>
+    <section><h2>Education</h2>{education.map((e) => <CvEntry {...e} />)}</section>
+    <section><h2>Experience</h2>{experience.map((e) => <CvEntry {...e} />)}</section>
+    <section><h2>Projects</h2>{projects.map((e) => <CvEntry {...e} />)}</section>
+    <section>
+      <h2>Certifications and earlier education</h2>
+      <ul class="certificates">{certifications.map((c) => <li>{c}</li>)}</ul>
+      <CvEntry name={school.name} when={school.when} stack={school.text} />
+    </section>
+  </main>
+</Base>
+<style>
+  main { max-width: 54rem; margin-inline: auto; padding: 1.25rem clamp(1.25rem, 5vw, 3rem) 5rem; font-size: 1.0625rem; line-height: 1.5; }
+  nav { font-weight: 700; }
+  nav a { display: inline-block; padding-block: 0.6rem; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1rem 2rem; margin-top: clamp(1.5rem, 5vw, 3rem); }
+  h1 { font-size: clamp(3.25rem, 9vw, 5rem); }
+  header ul { display: flex; flex-wrap: wrap; gap: 0.15rem 1.5rem; grid-column: 1 / -1; grid-row: 2; }
+  header li { display: flex; align-items: center; min-height: 2.25rem; }
+  header ul a { padding-block: 0.35rem; }
+  section { margin-top: clamp(2.5rem, 6vw, 3.5rem); }
+  /* The double line from the PDF. */
+  h2 { margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 6px double currentColor; font-size: clamp(1.9rem, 4vw, 2.4rem); }
+  p { text-wrap: pretty; }
+  dl { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
+  dl div { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0 1.5rem; }
+  dt { font-weight: 700; }
+  .certificates { display: grid; gap: 0.4rem; margin-bottom: 1.75rem; }
+  @media (max-width: 40rem) {
+    header { grid-template-columns: minmax(0, 1fr); }
+    header ul { grid-row: auto; flex-direction: column; gap: 0; }
+    .btn { justify-self: start; }
+    dl { gap: 0.9rem; }
+    dl div { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media print { nav, .btn { display: none; } }
+</style>

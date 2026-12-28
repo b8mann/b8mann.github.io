@@ -9,7 +9,9 @@ export const profile = {
   ],
   linkedin: 'https://www.linkedin.com/in/pratikshah1511/',
   github: 'https://github.com/b8mann',
-  cv: '/Pratik-Shah-CV.pdf',
+  // The page to read online, and the file to keep. Their words are in cv.js.
+  cv: '/cv/',
+  cvFile: '/Pratik-Shah-CV.pdf',
   intro:
     'Master of Computing student at NUS. Before that, three years building banking and government backend systems at Accenture.',
   about:

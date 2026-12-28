@@ -23,7 +23,7 @@ const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#f
 ---
 <Base title={`${data.name}, by ${profile.name}`} description={data.summary} theme={theme}>
   <header class={`sign sign-${data.sign} top`}>
-    <nav aria-label="Site"><span><a href="/">{profile.name}</a> / {data.name}</span><a href={profile.cv} {...away}>Open CV</a></nav>
+    <nav aria-label="Site"><span><a href="/">{profile.name}</a> / {data.name}</span><a href={profile.cv}>View CV</a></nav>
     <div class:list={['title', { split: data.demo === 'gesture' || data.demo === 'solver' }]}>
       <div>
       <Icon name={data.icon} class="icon-lead" />

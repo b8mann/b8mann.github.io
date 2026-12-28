@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { matchesPeace, PeaceDetector, SwipeDetector, handFrom } from '../src/lib/gesture.js';
@@ -181,4 +185,15 @@ test('the crossword between sections fills every square, and crossing words agre
     assert.equal(cells.length, cols * rows);
     assert.ok(cells.every((c) => c.at >= 0 && c.at <= 1));
   }
+});
+
+test('the CV page says what the PDF says', async (t) => {
+  const cv = await import('../src/data/cv.js'), file = new URL('../public/Pratik-Shah-CV.pdf', import.meta.url);
+  assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), cv.pdf, 'the PDF changed: update src/data/cv.js to match, then its `pdf` line');
+  const read = spawnSync('pdftotext', [fileURLToPath(file), '-'], { encoding: 'utf8' });
+  if (read.error) return t.diagnostic('pdftotext is not installed, so the words were not compared');
+  const plain = (s) => s.replace(/[’']/g, "'").replace(/[\s|:-]+/g, ''), text = plain(read.stdout), missing = [];
+  const walk = (v, key) => { if (typeof v === 'string') { if (!['pdf', 'link'].includes(key) && !text.includes(plain(v))) missing.push(v); } else for (const k in v) walk(v[k], k); };
+  walk({ ...cv });
+  assert.deepEqual(missing, []);
 });
