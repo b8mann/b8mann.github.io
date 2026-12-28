@@ -1,7 +1,7 @@
 import { hold, whenCalm } from './calm.js';
 import { clamp, mix, part, random, smooth, span } from './turns/ease.js';
 
-// The three cutouts arrive in the snow once, and again when pressed. Each moves as a whole; only the snow changes.
+// The three cutouts arrive in the snow each time the sign comes back into view, and one by one when pressed. Each moves as a whole; only the snow changes.
 const LONG = { walker: 1700, skier: 1750, angel: 1500, note: 1900 };
 const START = { walker: 0, skier: 250, angel: 1050, note: 2500 };
 const STEPS = 7, LAND = 0.3;
@@ -238,12 +238,23 @@ export function playAbout(sign) {
     played = true;
     hold(4500);
     await prepare();
+    if (!played) return;
     scene.classList.add('playing');
     measure();
     const now = performance.now();
     for (const n in began) began[n] = now + START[n];
     draw(now);
     scene.classList.remove('waiting-snow');
+  }
+  /** Back to untouched snow, once the sign is out of sight. */
+  function leave() {
+    if (!played) return;
+    played = hop = false;
+    cancelAnimationFrame(frame); frame = 0;
+    for (const n in began) began[n] = null;
+    for (const el of [walker, skier, angel, skis, poles]) el.style.opacity = el.style.transform = '';
+    for (const g of inks ?? []) g.clearRect(0, 0, box.edge, box.H);
+    scene.classList.remove('playing'); scene.classList.add('waiting-snow');
   }
   const onPress = (el, name) => el.addEventListener('click', () => {
     if (!played || performance.now() < began[name] + LONG[name]) return;
@@ -257,9 +268,10 @@ export function playAbout(sign) {
 
   sign.addEventListener('sign:near', () => whenCalm(prepare));
   sign.addEventListener('sign:settled', arrive);
+  sign.addEventListener('sign:gone', leave);
   // Reached without a turn, such as scrolling up from the end.
   new IntersectionObserver(([e], io) => {
-    if (!e.isIntersecting || sign.matches('.waiting, .arriving')) return;
+    if (!e.isIntersecting || sign.matches('.waiting, .arriving, .covered')) return;
     io.disconnect(); arrive();
   }, { threshold: [0.3, 0.6, 0.9] }).observe(scene);
   new ResizeObserver(() => { if (played && box) { measure(); run(); } }).observe(scene);

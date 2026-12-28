@@ -48,6 +48,12 @@ export function startTurns() {
     t.on = on;
     t.to.classList.toggle('quiet', !on);
   }
+  /** Scrolled back above a sign, out of sight: next time is an arrival again. */
+  function unsettle(t) {
+    if (!t.settled) return;
+    t.settled = false;
+    t.to.dispatchEvent(new Event('sign:gone'));
+  }
   function show(t, p) {
     // Some scenes carry on behind the new sign's words, and only then hand over the background.
     const { take } = t, end = t.over ? SETTLED : take, playing = p > 0.01 && p < end;
@@ -60,6 +66,13 @@ export function startTurns() {
     t.to.classList.toggle('clear', leaving || (t.over && p >= take && p < end));
     t.to.classList.toggle('arriving', leaving || (p >= take && p < 1));
     if (p > 0.84 && !t.settled) { t.settled = true; t.to.dispatchEvent(new Event('sign:settled')); }
+    else if (p <= 0) unsettle(t);
+    // The sign before it is put away once covered, and arrives again when uncovered from below.
+    if (p >= 0.99 && !t.covered) { t.covered = true; t.from.classList.add('covered'); t.from.dispatchEvent(new Event('sign:gone')); }
+    else if (p < 0.3 && t.covered) {
+      t.covered = false; t.from.classList.remove('covered');
+      if (tops[turns.indexOf(t) - 1] - scrollY < height * 0.16) t.from.dispatchEvent(new Event('sign:settled'));
+    }
   }
 
   function build(t) {
@@ -87,7 +100,7 @@ export function startTurns() {
     turns.forEach((t, i) => {
       const p = clamp(1 - ahead[i] / (H * t.length));
       // Far below, words wait; far above, they are already there.
-      if (!near[i] && !t.near) { speak(t, ahead[i] < 0); return; }
+      if (!near[i] && !t.near) { speak(t, ahead[i] < 0); if (ahead[i] > 0) unsettle(t); return; }
       t.near = near[i];
       // A wheel moves in steps; ease between them. A finger does not, so follow it exactly.
       t.shown = touch.matches || p <= 0 || p >= 1 || Math.abs(p - t.shown) > 0.35 ? p : t.shown + (p - t.shown) * 0.3;
