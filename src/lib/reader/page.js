@@ -1,4 +1,4 @@
-// Pride and Prejudice, chapter 1, by Jane Austen (1813). Made with Kokoro-82M; the recordings are in public/reader/.
+// Pride and Prejudice, chapter 1, by Jane Austen (1813). Made with Kokoro-82M: Heart narrates, and the Bennets are voices fine-tuned on Cori Samuel and John Van Stan; the recordings are in public/reader/.
 export const PAGE = [
   [{ n: 0, who: 'wife', text: '“My dear Mr. Bennet,”' },
    { n: 1, who: 'narrator', text: 'said his lady to him one day,' },
@@ -15,6 +15,6 @@ export const PAGE = [
 ];
 /** When each line starts and ends in the recording, in seconds. */
 export const TIMES = {
-  own: [[0, 1.5], [1.6, 3.16], [3.3, 5.9], [6.4, 8.42], [8.92, 9.82], [9.92, 10.78], [10.92, 14.28], [14.78, 16.34], [16.89, 18.93], [19.05, 20.62], [21.12, 24.52], [25.07, 26.5]],
-  one: [[0, 1.21], [1.31, 2.86], [3.0, 5.54], [6.04, 8.07], [8.57, 9.25], [9.35, 10.21], [10.35, 13.67], [14.17, 15.74], [16.29, 18.2], [18.32, 19.89], [20.39, 23.56], [24.11, 25.53]],
+  own: [[0, 1.27], [1.37, 2.94], [3.08, 5.97], [6.47, 8.67], [9.17, 9.93], [10.03, 10.82], [10.96, 14.62], [15.12, 16.75], [17.3, 19.33], [19.45, 20.96], [21.46, 24.52], [25.07, 26.44]],
+  one: [[0, 1.15], [1.25, 2.83], [2.96, 5.44], [5.94, 8.13], [8.63, 9.32], [9.42, 10.21], [10.35, 13.55], [14.05, 15.69], [16.24, 17.99], [18.11, 19.61], [20.11, 23.06], [23.61, 24.99]],
 };

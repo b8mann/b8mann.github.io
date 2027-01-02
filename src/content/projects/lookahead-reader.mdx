@@ -54,7 +54,9 @@ More books helped. Trained on a quarter, half and all of the titles, it got 73%,
 
 It is allowed to be unsure. A wrong voice is worse than none, so an unsure line goes to the narrator.
 
-<SpeakerScores>The two tests used different books, so compare bars within a test, not across them. Neither can be compared with the paper's figures.</SpeakerScores>
+<SpeakerScores>No title was scored by a model that had trained on it. The last two bars cover 589 lines from 11 passages, and 10,649 lines from 11 titles. The early test was a separate one, so compare bars within a test only.</SpeakerScores>
+
+The 60% is the fairer figure, because the settings were never adjusted on those passages. The correct answers came from a language model. In a blind recheck of part of them, about 99% were right. These scores are for the full-size model on a PC.
 
 ### Making it fit a phone
 
@@ -64,11 +66,19 @@ The phone's copy stores its weights in 8 bits. That makes the file a quarter of 
 
 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) is an open speech model with 82 million parameters. It turns the sounds of a sentence, plus a voice, into audio. It runs on the phone through sherpa-onnx.
 
-It comes with ready-made voices. Heart is one of them, and narrates. Two more were made by fine-tuning on recordings by the audiobook readers Cori Samuel and John Van Stan.
+It comes with ready-made voices. Heart is one of them, and narrates. Two more were made by fine-tuning it on recordings by the audiobook readers Cori Samuel and John Van Stan, on one desktop graphics card.
 
 ### Teaching it a voice
 
-A second model scored how alike two voices sound, where 1 is identical:
+| | Cori | John |
+|---|---|---|
+| Recordings used | 13.0 hours | 12.2 hours |
+| Short clips | 15,348 | 9,986 |
+| Stretched words | 4% | 5% |
+
+Training had two stages. The first taught the sound of the voice. The second taught rhythm and pitch over whole sentences. Four chapters from each reader were kept out for testing.
+
+**John was the hard one.** A separate model scored how alike two voices sound, where 1 is identical:
 
 | Compared with recordings of John | Score |
 |---|---|
@@ -76,7 +86,9 @@ A second model scored how alike two voices sound, where 1 is identical:
 | The fine-tuned voice | 0.71 |
 | Other recordings of John himself | 0.75 |
 
-It sounded like him, but it stretched about 15% of its words. John acts when he reads, and the model had learned his acting as if it were pronunciation. Borrowing half of its rhythm from Heart brought that down to 5%. Cori is a calmer reader, and her voice stretches 4%.
+It sounded like him, but it stretched about 15% of its words. John acts when he reads, and the model had learned his acting as if it were pronunciation. So the version here averages its rhythm and pitch half and half with Kokoro's own, which brought that down to 5%.
+
+**Cori was calmer to begin with.** The most theatrical clips were still left out of her second stage.
 
 ## Why it is called Lookahead
 
@@ -108,8 +120,12 @@ It is heavy work for a phone: up to 1.7 GB of memory, and a battery that lasts r
 
 ## The demo on this page
 
-The page is from Pride and Prejudice. It was recorded in advance, and the speakers were marked by hand. The bar fills at the speed measured on the phone. It does not run the app or its models.
+The page is from Pride and Prejudice. It was recorded in advance: Heart narrates, Cori's voice is Mrs. Bennet and John's is Mr. Bennet. The speakers were marked by hand. This version of John's voice is newer than the one in the app. The bar fills at the speed measured on the phone. It does not run the app or its models.
 
 ## Credits
 
-The Project Dialogism Novel Corpus is by Krishnapriya Vishnubhotla, Adam Hammond and Graeme Hirst. It and the recordings by Cori Samuel and John Van Stan are listed as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The fine-tuned voices are changed from those recordings, and neither reader has endorsed this project. Readium's Kotlin toolkit lays out the books.
+**Voices.** Synthetic voices made by fine-tuning Kokoro-82M (Apache 2.0) on recordings of Cori Samuel and John Van Stan from the [Hi-Fi TTS dataset](https://www.openslr.org/109/) (Bakhturina et al., 2021), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), based on LibriVox audiobooks. The recordings were adapted for training. The readers did not take part in or endorse this project.
+
+**Speaker data.** [The Project Dialogism Novel Corpus](https://aclanthology.org/2022.lrec-1.628/) by Krishnapriya Vishnubhotla, Adam Hammond and Graeme Hirst (2022), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+**Page layout.** Readium's Kotlin toolkit.

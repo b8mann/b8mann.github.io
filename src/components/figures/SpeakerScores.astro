@@ -1,13 +1,13 @@
 ---
 // Share of spoken lines given to the right person, to the wrong one, and left to the narrator.
 const tests = [
-  { title: 'Rules against the model, on the same books', rows: [
+  { title: 'An early test: rules against the model', rows: [
     { name: 'Written rules alone', right: 32, wrong: 2 },
     { name: 'Ettin-150M, strict setting', right: 61, wrong: 6 },
   ] },
   { title: 'The finished model', rows: [
-    { name: 'On titles it was never trained on', right: 60, wrong: 10 },
-    { name: 'On titles it was trained on', right: 81, wrong: 7 },
+    { name: 'Passages kept back from tuning', right: 60, wrong: 10 },
+    { name: 'Titles used to tune its settings', right: 81, wrong: 7 },
   ] },
 ];
 ---
