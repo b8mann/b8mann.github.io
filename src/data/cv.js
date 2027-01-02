@@ -1,5 +1,5 @@
 // The CV, word for word as in public/Pratik-Shah-CV.pdf. When the PDF changes, change this too, then update `pdf` below: the tests compare them.
-export const pdf = '4f04bde35f7504af7a039fcfced5812610319353067e21a8d7a2d9c19d77a187';
+export const pdf = '818a5cc02dc2980d3217ac039cafd7a6d0aa2a481821f301cbfd7e9d36cce7e0';
 
 export const summary =
   'Master of Computing student at NUS specializing in ML and AI, with three years of software development in enterprise Java, .NET and Python for banking and government clients. Experienced in designing scalable RESTful APIs and implementing robust data processing solutions, with a proven track record of enhancing system performance and aligning technical solutions with business objectives.';
@@ -70,7 +70,7 @@ export const projects = [
     name: 'JediFy',
     link: '/projects/jedify/',
     stack: 'Kotlin, PyTorch, CNNs, CameraX, MediaPipe, JUnit',
-    when: 'Prototype',
+    when: 'Beta',
     points: [
       'End-to-end edge AI system that lets motorcyclists change songs with a gloved swipe, covering data collection, labelling, model training and real-time computer vision that runs entirely on the phone.',
       'An ensemble of three depthwise-separable CNNs (42K parameters, 165 KB in total) classifies motion over half-second windows of live video. On unseen rides it reached 91% recall and 94% precision.',
@@ -79,10 +79,10 @@ export const projects = [
     ],
   },
   {
-    name: 'Lookahead Reader',
-    link: '/projects/lookahead-reader/',
+    name: 'Raconteur Reader',
+    link: '/projects/raconteur-reader/',
     stack: 'Kotlin, Ettin-150M, Kokoro-82M, sherpa-onnx, Readium',
-    when: 'Prototype',
+    when: 'Beta',
     points: [
       'Android e-book reader that reads aloud, works out who is speaking and gives each character their own voice, with a language model and a speech model running entirely on the phone.',
       'Speaker attribution uses a 150M-parameter transformer fine-tuned on labelled novel dialogue and quantized to 8 bits for the phone. On 589 held-out lines, the full-size model named 60% of speakers correctly and 10% wrongly, leaving unsure lines to the narrator.',

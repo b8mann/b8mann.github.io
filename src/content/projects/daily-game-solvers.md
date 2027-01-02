@@ -6,7 +6,7 @@ icon: puzzle-piece
 headline: Hooked on daily puzzles?
 teaser: "Solvers for five daily games that explain every move."
 summary: "So am I. Daily Game Solvers grew out of the games I play every day: I started writing code to solve them, and kept adding more. It now covers five, and shows the reason for every move. Claude built the interface."
-status: Prototype. Live to try.
+status: Beta. Live to try.
 stack: [JavaScript modules, Web Workers, Python for the first versions, GitHub Pages]
 glance: "Daily Game Solvers explains every move in five games. Clues by Sam runs on propositional logic, and Wordle on look-ahead search."
 demo: solver

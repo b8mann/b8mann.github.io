@@ -3,12 +3,12 @@
 Everyday problems: each project opens with the problem it solves, and its demo is the answer. Big type and flat colour, one message per section.
 
 - **Signs.** Each section has one main colour, edge to edge, with an inset border. The site itself is black and white; colour belongs to projects, one each.
-- **Backgrounds.** Each section sits on something from its own story, never the same one twice: two suns over dunes for JediFy, a checked napkin for Cafe Finder, marbled endpaper for Lookahead Reader, a crossword for Game Solvers, a walking map for Experience, snow for About me, mountains at night for contact. The opening stays plain. Keep them quiet behind text, in the section's own colour, and small to download. They are in `public/textures/`.
+- **Backgrounds.** Each section sits on something from its own story, never the same one twice: two suns over dunes for JediFy, a checked napkin for Cafe Finder, marbled endpaper for Raconteur Reader, a crossword for Game Solvers, a walking map for Experience, snow for About me, mountains at night for contact. The opening stays plain. Keep them quiet behind text, in the section's own colour, and small to download. They are in `public/textures/`.
 - **Photo.** A cutout that stands on something: the first sign's border, or the first project panel on narrower screens. No boxed portraits. About me shows several cutouts on real snow, with soft shadows and no overlaps.
 - **Yellow** (`#ffd21f`) is for feedback only: focus and pressed buttons.
 - **Type.** Barlow Condensed 700 for sign text, Barlow for reading. Condensed headings, regular text.
 - **Cafe Finder's demo** is two things on the napkin: a handwritten note on scrunched paper, and a map cut out along the coast. No filters or list. The real app is dark and has both. Patrick Hand is only for handwriting.
-- **Lookahead Reader's demo** is a page of a public-domain book on cream paper, in the device's own serif. Each speaker has one colour, and the recordings in `public/reader/` load only when asked for.
+- **Raconteur Reader's demo** is a page of a public-domain book on cream paper, in the device's own serif. Each speaker has one colour, and the recordings in `public/reader/` load only when asked for.
 - **Icons.** Phosphor, fill weight only. On the experience timeline, round nodes are work and diamonds are study.
 - **Demos** show the project's real idea using its real logic, drawn as part of the sign.
 - **Motion.** Things move only when the visitor acts.

@@ -166,7 +166,7 @@ function boards(c) {
   g.font = `34px Georgia, 'Noto Serif', serif`; g.fillText('Jane Austen', mid, 720);
 }
 
-/** JediFy to Lookahead Reader: a book rises out of the dunes and its cover opens on the marbled endpaper. */
+/** JediFy to Raconteur Reader: a book rises out of the dunes and its cover opens on the marbled endpaper. */
 function book(el, { W, H, to, toH }) {
   const dusk = add(el, 'dusk'), tome = add(el, 'tome');
   // Full size when the page fills the screen, and scaled down until then.
@@ -191,7 +191,7 @@ function book(el, { W, H, to, toH }) {
   } };
 }
 
-/** Lookahead Reader to Cafe Finder: a tablecloth is thrown over the page, ripples, and settles flat. */
+/** Raconteur Reader to Cafe Finder: a tablecloth is thrown over the page, ripples, and settles flat. */
 function cloth(el, { W, H, to, toH }) {
   // Upright strips, each slid and slanted to meet the next, so the whole cloth bends without being painted again.
   const n = W < 700 ? 18 : 32, wide = Math.ceil(W / n), tall = Math.round(H * 1.2), tile = 56 * rem(), size = Math.max(W, 620);
