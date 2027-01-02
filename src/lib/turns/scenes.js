@@ -195,13 +195,16 @@ function book(el, { W, H, to, toH }) {
 function cloth(el, { W, H, to, toH }) {
   // Upright strips, each slid and slanted to meet the next, so the whole cloth bends without being painted again.
   const n = W < 700 ? 18 : 32, wide = Math.ceil(W / n), tall = Math.round(H * 1.2), tile = 56 * rem(), size = Math.max(W, 620);
+  // Shade is soft, so an eighth of the size is enough: one layer under the cloth, one in its folds.
+  const w = Math.ceil(W / 8), h = Math.ceil(H / 8);
+  const soft = () => { const c = add(el, 'soft', 'canvas'); c.width = w; c.height = h; return c.getContext('2d'); };
+  const under = soft();
   const strips = Array.from({ length: n }, (_, i) => {
     const s = add(el, 'strip');
     s.style.cssText = `left:${i * wide}px;width:${wide + 1}px;height:${tall}px;background-position:${(W - tile) / 2 - i * wide}px 0`;
     return s;
   });
-  // Light and shade in the folds: soft, so an eighth of the size is enough.
-  const folds = add(el, 'folds', 'canvas'), w = folds.width = Math.ceil(W / 8), h = folds.height = Math.ceil(H / 8), g = folds.getContext('2d');
+  const g = soft();
   const end = ground(el, to, toH);
   return { draw(p) {
     const fall = span(p, 0, 0.92) * 0.6 + part(p, 0, 0.92) * 0.4, loose = span(p, 0, 0.2) * (1 - span(p, 0.6, 0.95));
@@ -212,6 +215,9 @@ function cloth(el, { W, H, to, toH }) {
       const a = hem(i * wide), b = hem((i + 1) * wide);
       s.style.transform = `matrix(1,${(b - a) / wide},0,1,0,${a - tall})`;
     });
+    under.clearRect(0, 0, w, h);
+    under.strokeStyle = 'rgb(70 10 40 / 0.1)';
+    for (const wide of [2, 4, 6, 8]) { under.lineWidth = wide; under.beginPath(); for (let x = -2; x <= w + 2; x += 2) under.lineTo(x, hem(x * 8) / 8); under.stroke(); }
     g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, w, h);
     const across = g.createLinearGradient(0, 0, w, 0), down = g.createLinearGradient(0, 0, 0, Math.max(1, hang / 8));

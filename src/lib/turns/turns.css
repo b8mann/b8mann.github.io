@@ -61,9 +61,8 @@
 .turn-book .inside { border: solid #7c1b45; border-width: 1.2rem 0 1.2rem 1.2rem; background: url('/textures/marble.webp') center / 56rem; transform: rotateY(180deg); }
 
 .turn-cloth .strip { inset: 0 auto auto 0; transform-origin: 0 0; background: var(--orange) url('/textures/napkin.webp') 0 0 / 56rem; }
-/* The sewn hem, and its shadow on the page. */
+/* The sewn hem. */
 .turn-cloth .strip::before { content: ''; position: absolute; inset: auto 0 0; height: 14px; border: solid; border-width: 1.5px 0 2px; border-color: rgb(150 55 10 / 0.4) transparent rgb(255 235 215 / 0.8); }
-.turn-cloth .strip::after { content: ''; position: absolute; inset: 100% 1px auto 0; height: 34px; background: linear-gradient(rgb(70 10 40 / 0.34), rgb(70 10 40 / 0)); }
 
 .turn-night .tint { background: linear-gradient(#26345f, #6d6fa6 55%, #e8a48c); mix-blend-mode: multiply; }
 .turn-night .sky { background: linear-gradient(#14171a 20%, #1f2a3c 60%, #55557f); }
