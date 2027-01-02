@@ -25,7 +25,7 @@ Add a Markdown file to `src/content/projects/`. The panel at the top of the home
 | `summary` | The answer: what the project does about it. Shown on the project's own page |
 | `glance` | The home page's line on the project: what it does and the method, in about 20 words |
 | `stack` | Tools it is built with, shown under that line |
-| `demo` | Optional: `gesture`, `map` or `solver` |
+| `demo` | Optional: `gesture`, `map`, `solver` or `reader` |
 | `repo`, `live` | Optional links; each adds a button |
 | `video` | Optional, such as `/media/jedify.mp4` for a file in `public/media/` |
 

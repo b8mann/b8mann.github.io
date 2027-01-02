@@ -175,7 +175,65 @@ function sun(el, { W, H, to, toH }) {
   } };
 }
 
-/** Cafe Finder to Game Solvers: a crossword is filled in across the tablecloth, word by word. */
+/** Cafe Finder to Lookahead Reader: the tablecloth turns over like the page of a book. */
+const OPENING = 'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters. ';
+function page(el, { W, H, to, toH }) {
+  // The next sign shows through a window whose left side is the fold. The window moves and its picture moves back, so neither is painted again.
+  const leaf = add(el, 'leaf'), under = ground(leaf, to, toH), g = canvas(el, W, H), small = W < 700, reach = Math.hypot(W, H);
+  leaf.style.cssText = `width:${reach * 2}px;height:${reach * 2}px`;
+  under.style.cssText = `width:${W}px;height:${H}px`;
+  // The back of the page, printed once.
+  const back = document.createElement('canvas'), b = back.getContext('2d'), size = small ? 19 : 25, line = size * 1.62, edge = small ? 34 : W * 0.09;
+  back.width = W; back.height = H;
+  b.fillStyle = '#fdf6e9'; b.fillRect(0, 0, W, H);
+  b.fillStyle = '#3a332a'; b.font = `${size}px Georgia, 'Noto Serif', serif`;
+  const words = OPENING.repeat(6).split(' ');
+  for (let y = H * 0.09, i = 0; y < H * 0.93; y += line) {
+    let row = '';
+    while (i < words.length && b.measureText(row + words[i]).width < W - edge * 2) row += `${words[i++]} `;
+    b.fillText(row, edge, y);
+  }
+  return { draw(p) {
+    // The fold runs from the right edge to the left, leaning as a page does when it is pulled from its lower corner.
+    const e = span(p, 0, 1) * 0.55 + part(p, 0, 1) * 0.45, lean = 0.34 * (1 - e) + 0.02, tan = Math.tan(lean);
+    const x = mix(W + H * 0.5 * Math.tan(0.36) + 4, -W * 0.06 - H * 0.02, e), at = (y) => x - (y - H / 2) * tan;
+    leaf.style.transform = `translate3d(${x}px,${H / 2}px,0) rotate(${lean}rad) translateY(${-reach}px)`;
+    under.style.transform = `translate3d(0,${reach}px,0) rotate(${-lean}rad) translate(${-x}px,${-H / 2}px)`;
+    g.clearRect(0, 0, W, H);
+    // Work along the fold: u points to the right of it, towards the new page.
+    g.save(); g.translate(x, H / 2); g.rotate(lean);
+    const wide = W * 0.16, shade = g.createLinearGradient(0, 0, wide, 0);
+    shade.addColorStop(0, 'rgb(70 10 40 / 0.42)'); shade.addColorStop(0.35, 'rgb(70 10 40 / 0.14)'); shade.addColorStop(1, 'rgb(70 10 40 / 0)');
+    g.globalAlpha = 1 - span(p, 0.8, 1); g.fillStyle = shade; g.fillRect(0, -reach, wide, reach * 2);
+    g.restore();
+    // The turned part is the page's right side, mirrored in the fold. Mirrored twice, its print reads the right way round.
+    const c = Math.cos(2 * lean), s = Math.sin(2 * lean), flip = new DOMMatrix([-c, -s, -s, c, 0, 0]), centre = new DOMMatrix().translate(x, H / 2);
+    const turned = centre.multiply(flip).multiply(new DOMMatrix().translate(-x, -H / 2)), base = g.getTransform();
+    const corner = (px, py) => turned.transformPoint(new DOMPoint(px, py));
+    const shape = [[at(0), 0], [W, 0], [W, H], [at(H), H]].filter(([px]) => px <= W + 0.01 || px === W).map(([px, py]) => corner(Math.min(px, W), py));
+    if (at(H) < W || at(0) < W) {
+      const top = Math.max(0, H / 2 + (x - W) / tan), q = at(0) < W ? shape : [corner(W, top), corner(W, H), corner(at(H), H)];
+      g.beginPath(); q.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](v.x, v.y)); g.closePath();
+      // Its free edge, which was the right side of the page, drops a shadow on the page below.
+      const from = q.at(-3), end = q.at(-2), deep = small ? 26 : 46;
+      g.save(); g.translate(from.x, from.y); g.rotate(Math.atan2(end.y - from.y, end.x - from.x) - Math.PI / 2);
+      const shadow = g.createLinearGradient(-deep, 0, 0, 0);
+      shadow.addColorStop(0, 'rgb(60 25 5 / 0)'); shadow.addColorStop(0.6, 'rgb(60 25 5 / 0.12)'); shadow.addColorStop(1, 'rgb(60 25 5 / 0.4)');
+      g.fillStyle = shadow; g.fillRect(-deep, 0, deep + 1, Math.hypot(end.x - from.x, end.y - from.y)); g.restore();
+      g.save(); g.clip();
+      g.setTransform(base.multiply(turned).multiply(new DOMMatrix([-1, 0, 0, 1, W, 0])));
+      g.drawImage(back, 0, 0);
+      g.setTransform(base); g.translate(x, H / 2); g.rotate(lean);
+      // Rounded where it bends.
+      const bend = W * 0.3, curve = g.createLinearGradient(-bend, 0, 0, 0);
+      curve.addColorStop(0, 'rgb(90 60 20 / 0)'); curve.addColorStop(0.55, 'rgb(90 60 20 / 0.16)'); curve.addColorStop(0.82, 'rgb(255 255 255 / 0.5)'); curve.addColorStop(1, 'rgb(90 60 20 / 0.34)');
+      g.fillStyle = curve; g.fillRect(-bend, -reach, bend, reach * 2);
+      g.restore();
+    }
+  } };
+}
+
+/** Lookahead Reader to Game Solvers: a crossword is filled in across the page, word by word. */
 const squares = photo('/textures/squared.webp');
 function crossword(el, { W, H, to, toH }) {
   // Finished squares and letters stay on their own sheets; only the squares being written are drawn each frame.
@@ -291,4 +349,4 @@ function night(el, { W, H, to, toH }) {
   } };
 }
 
-export const SCENES = [['map', map, { length: 0.6 }], ['dunes', dunes, { take: 0.62, over: true }], ['sun', sun], ['crossword', crossword], ['snow', snow], ['night', night]];
+export const SCENES = [['map', map, { length: 0.6 }], ['dunes', dunes, { take: 0.62, over: true }], ['sun', sun], ['page', page], ['crossword', crossword], ['snow', snow], ['night', night]];

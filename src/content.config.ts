@@ -16,7 +16,7 @@ const projects = defineCollection({
     status: z.string(),
     stack: z.array(z.string()),
     glance: z.string(), // the home page: what it does and the method, in about 20 words
-    demo: z.enum(['gesture', 'map', 'solver']).optional(),
+    demo: z.enum(['gesture', 'map', 'solver', 'reader']).optional(),
     repo: z.url().optional(),
     live: z.url().optional(),
     liveNote: z.string().optional(), // shown under the link

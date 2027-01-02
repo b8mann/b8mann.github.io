@@ -1,6 +1,6 @@
 ---
 name: Game Solvers
-order: 3
+order: 4
 sign: teal
 icon: puzzle-piece
 headline: Hooked on daily puzzles?

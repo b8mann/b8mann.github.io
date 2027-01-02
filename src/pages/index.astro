@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Problems from '../components/Problems.astro';
 import GestureDemo from '../components/GestureDemo.astro';
 import MapDemo from '../components/MapDemo.astro';
+import ReaderDemo from '../components/ReaderDemo.astro';
 import SolverDemo from '../components/SolverDemo.astro';
 import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
@@ -78,6 +79,7 @@ const projects = await getProjects();
           </div>
           {data.demo === 'gesture' && <GestureDemo />}
           {data.demo === 'solver' && <SolverDemo />}
+          {data.demo === 'reader' && <ReaderDemo />}
         </div>
         {data.demo === 'map' && <div class="wide"><MapDemo /></div>}
       </section>
@@ -125,8 +127,10 @@ const projects = await getProjects();
   @media (min-width: 75.01rem) {
     .opening { position: static; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) minmax(0, 30rem); column-gap: 1.5rem; }
     .opening > :global(ul) { grid-column: 3; }
-    .opening > :global(ul a) { padding: 1.05rem 1.4rem; }
-    .opening > :global(ul strong) { font-size: 2.1rem; }
+    .opening > :global(ul) { gap: 0.7rem; }
+    .opening > :global(ul a) { padding: 0.75rem 1.4rem; }
+    .opening > :global(ul strong) { margin-bottom: 0.2rem; font-size: 1.9rem; }
+    .opening > :global(ul .teaser) { margin-top: 0; }
     .standing { left: 50%; bottom: calc(clamp(0.5rem, 1.1vw, 1rem) + clamp(3px, 0.4vw, 6px) - 1px); width: auto; height: min(78svh, 38vw, 42rem); aspect-ratio: 640 / 840; translate: -60% 0; }
   }
   @media (max-width: 75rem) {

@@ -1,0 +1,65 @@
+---
+import Icon from './Icon.astro';
+import { PAGE } from '../lib/reader/page.js';
+const names = { wife: 'Mrs. Bennet', husband: 'Mr. Bennet', narrator: 'Narrator' };
+---
+<div class="demo" data-reader data-mode="own">
+  <div class="modes" role="group" aria-label="Voices">
+    <button type="button" data-pick="own" aria-pressed="true">Their own voices</button>
+    <button type="button" data-pick="one" aria-pressed="false">One voice</button>
+  </div>
+  <figure class="card">
+    <blockquote>
+      {PAGE.map((para) => <p>{para.map(({ who, text, n }) => <><span class={who} data-line={n}>{text}</span>{' '}</>)}</p>)}
+    </blockquote>
+    <figcaption>{Object.entries(names).map(([who, name]) => <span class={who}>{name}</span>)}</figcaption>
+  </figure>
+  <div class="deck">
+    <button class="btn solid" type="button" data-play><span class="on-play"><Icon name="play" />Read aloud</span><span class="on-pause"><Icon name="pause" />Pause</span></button>
+    <div class="ahead">
+      <div class="bar" aria-hidden="true"><span data-made></span><span data-played></span></div>
+      <p data-status role="status">Tap a sentence to start there.</p>
+    </div>
+  </div>
+  <p class="note">From <cite>Pride and Prejudice</cite>. Recorded with Kokoro, the speech model in the app. The speakers here are marked by hand.</p>
+</div>
+<script>
+  import { mountReader } from '../lib/reader/reader.js';
+  document.querySelectorAll<HTMLElement>('[data-reader]').forEach(mountReader);
+</script>
+<style>
+  .demo { display: grid; gap: 1.1rem; width: 100%; max-width: 40rem; margin-inline: auto; --wife: #a8233c; --husband: #1a5a8a; --narrator: #2b2620; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; border: 3px solid currentColor; border-radius: 0.8rem; overflow: hidden; background: var(--field); }
+  .modes button { min-height: 2.9rem; border: 0; background: none; font-weight: 700; cursor: pointer; }
+  .modes button[aria-pressed='true'] { background: var(--on); color: var(--field); }
+  .modes button:focus-visible { outline-offset: -7px; }
+  /* A right-hand page, with the rest of the book under it. */
+  .card { position: relative; margin: 0 0.6rem 0.6rem 0; padding: 1.5rem 1.6rem 1.1rem 1.9rem; border-radius: 0.15rem 0.35rem 0.35rem 0.15rem; color: var(--narrator); background: linear-gradient(90deg, #e9dcc6, #fdf6e9 2.2rem); box-shadow: 0.2rem 0.2rem 0 -1px #f1e6d2, 0.2rem 0.2rem 0 0 #cdbda2, 0.4rem 0.4rem 0 -1px #f1e6d2, 0.4rem 0.4rem 0 0 #cdbda2, 0.6rem 0.6rem 0 -1px #f1e6d2, 0.6rem 0.6rem 0 0 #b9a88c, 1rem 1.2rem 1.6rem rgb(110 20 60 / 0.35); }
+  blockquote { margin: 0; font: 400 1.16rem/1.5 Georgia, 'Noto Serif', serif; }
+  blockquote p { text-indent: 1.4em; text-wrap: pretty; }
+  blockquote p:first-child { text-indent: 0; }
+  blockquote span { border-radius: 0.2rem; box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer; transition: color 0.3s, background-color 0.2s; }
+  .wife { color: var(--wife); }
+  .husband { color: var(--husband); }
+  [data-mode='one'] .wife, [data-mode='one'] .husband { color: inherit; }
+  blockquote span.now { background: color-mix(in srgb, currentColor 17%, transparent); }
+  figcaption { display: flex; flex-wrap: wrap; gap: 0.2rem 1.3rem; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #d8c9ae; font-weight: 600; font-size: 1rem; }
+  figcaption span::before { content: ''; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.45em; border-radius: 50%; background: currentColor; }
+  [data-mode='one'] figcaption .wife, [data-mode='one'] figcaption .husband { display: none; }
+  .deck { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+  .btn { min-width: 10.6rem; }
+  .btn > span { display: inline-flex; align-items: center; gap: 0.55rem; }
+  .btn > .on-pause, .playing .btn > .on-play { display: none; }
+  .playing .btn > .on-pause { display: inline-flex; }
+  .bar { position: relative; height: 0.7rem; border-radius: 1rem; background: rgb(20 23 26 / 0.16); overflow: hidden; }
+  .bar span { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: var(--on); }
+  .bar [data-made] { opacity: 0.38; }
+  .ahead p { min-height: 1.35em; margin-top: 0.4rem; line-height: 1.35; font-weight: 600; }
+  .note { font-size: 1rem; line-height: 1.4; }
+  @media (max-width: 30rem) {
+    .deck { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+    .deck .btn { justify-self: start; }
+    .card { padding: 1.2rem 1.1rem 0.9rem 1.4rem; }
+    blockquote { font-size: 1.08rem; }
+  }
+</style>

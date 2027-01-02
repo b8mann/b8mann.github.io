@@ -6,9 +6,9 @@ icon: hand-waving
 headline: Gloves on, wrong song playing?
 teaser: "An Android app that changes songs with a hand gesture."
 summary: "JediFy (Jedi + Spotify) skips it when you swipe a hand past the phone, or hold up a sideways peace sign. An Android app for motorcyclists, so nobody has to touch a screen."
-status: Prototype. Not road-tested.
-stack: [Kotlin, CameraX, MediaPipe, Android media sessions]
-glance: "JediFy runs a neural network on the phone to track your hand, and changes the song on a swipe or a peace sign."
+status: Prototype, version 0.7. The new swipe network is not road-tested.
+stack: [Kotlin, PyTorch, CameraX, MediaPipe, Android media sessions]
+glance: "JediFy changes the song on a swipe or a peace sign. A small neural network, trained on my own ride clips, finds the swipe on the phone itself."
 demo: gesture
 ---
 
@@ -24,26 +24,48 @@ A phone on a handlebar mount is showing Waze. The rider is wearing gloves and wa
 
 ## How it works
 
-The front camera finds 21 points on the hand, on the phone itself. There are two ways to control the music, and the rider picks one.
+There are two ways to control the music, and the rider picks one. Both run on the phone, with no connection needed.
 
-**Swipe.** Move a hand right for the next song or left for the previous one. Hold an open palm still to pause. The swipe counts only when the hand has left the view. A fast hand often blurs out before it reaches the edge, so the app carries its last speed forward to decide whether it really left.
+**Swipe.** Move a hand right for the next song or left for the previous one. A small neural network looks at the last half second and says how likely it is that a swipe has just finished.
 
-**Peace sign.** Hold a sideways peace sign for 600 ms to skip. A few geometric checks look for two fingers extended and spread, two folded, and the hand lying flat. If tracking drops out or the hand drifts, the clock restarts.
+**Peace sign.** Hold a sideways peace sign for 600 ms to skip. Google's MediaPipe hand model finds 21 points on the hand, and a few geometric checks look for two fingers extended and spread, two folded, and the hand lying flat. If tracking drops out or the hand drifts, the clock restarts.
 
-After either one fires there is a short pause before the next can count, so one gesture never skips two songs.
+After a swipe there is a short pause before the next can count, because a hand coming back looks like a swipe the other way.
 
 The camera is not always on. It opens for the first 20 seconds of a track, and only while Waze is in front and music is playing. After that, covering the proximity sensor twice wakes it for 8 seconds.
 
 ## What failed
 
-In the first trial on a phone, swipes at speed were missed. Version 0.2 added calibration, which learns a rider's own swipe from ten repetitions of each gesture, and handled faster ones. The deeper problem was timing. The app acted as soon as a hand had moved far enough, so raising a hand into view could count as a swipe and block the real one. Now it waits for the hand to leave.
+**The hand model could not see gloves.** The first versions followed the 21 points for swipes too. On real ride clips, the model rarely found a gloved hand.
 
-Version 0.3 added the peace sign and made it the app's starting mode. Swipes are still there to switch back to.
+**Movement alone was not enough.** Version 0.6 dropped the hand model for swipes and measured what changed between pictures. On the next ride it caught 6 of 6 swipes when stopped and 2 of 22 while riding, because at speed the trees, the bridges and a flapping jacket are moving too.
+
+**So it learned from rides.** The app can record short clips to the rider's own Google Drive. Those were labelled by hand and used to train a network from scratch.
+
+## The network
+
+It gets eight grey pictures of 64 by 36 pixels and sees only the differences between them. It never sees the glove as such, only what moved. Three copies, trained from different starting points, vote together, because each makes different mistakes. Each has about 14,000 weights, so all three fit in 165 KB.
+
+It was trained in PyTorch and runs in plain Kotlin, with a test that checks the two give the same answers.
+
+To score the method, one whole ride at a time was kept out of the training:
+
+| Ride kept out | Swipes caught | False skips |
+|---|---|---|
+| 27 December | 11 of 13 | 1 |
+| 31 December | 31 of 31 | 2 |
+| Night ride | 12 of 12 | 0 |
+
+The false skips were a flyover passing overhead, the phone going into its mount, and a hand being taken away.
 
 ## What is still unproven
 
-67 unit tests cover the detectors, the camera timing, the display and the updater. They say nothing about a real ride. Gloves, rain, sunlight and battery use have not been measured, and the hand model was not trained on motorcycle gloves.
+Those scores are probably kind. They come from seven minutes of video with one rider and one bike, and the settings were chosen on the same scores. The network in the app was trained on every clip, so no unseen ride is left to test it on. The next ride is the real test.
 
-## Next
+Rain and battery use have not been measured.
 
-Version 0.3 can record short training clips to the rider's own Google Drive. Once labelled, they can show whether the geometric rule is good enough with gloves on, or whether it needs a trained model.
+81 unit tests cover the detectors, the camera timing, the display and the updater.
+
+## The demo on this page
+
+It shows the gestures using the app's hand-tracking rules, which work with bare hands. It does not run the new swipe network.

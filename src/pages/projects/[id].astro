@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import GestureDemo from '../../components/GestureDemo.astro';
 import MapDemo from '../../components/MapDemo.astro';
+import ReaderDemo from '../../components/ReaderDemo.astro';
 import SolverDemo from '../../components/SolverDemo.astro';
 import Contact from '../../components/Contact.astro';
 import { getProjects } from '../../lib/projects';
@@ -24,7 +25,7 @@ const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#f
 <Base title={`${data.name}, by ${profile.name}`} description={data.summary} theme={theme}>
   <header class={`sign sign-${data.sign} top`}>
     <nav aria-label="Site"><span><a href="/">{profile.name}</a> / {data.name}</span><a href={profile.cv}>View CV</a></nav>
-    <div class:list={['title', { split: data.demo === 'gesture' || data.demo === 'solver' }]}>
+    <div class:list={['title', { split: ['gesture', 'solver', 'reader'].includes(data.demo ?? '') }]}>
       <div>
       <Icon name={data.icon} class="icon-lead" />
       <h1 class="headline">{data.headline}</h1>
@@ -39,6 +40,7 @@ const theme = { cobalt: '#1f4bd8', orange: '#ff8a4c', teal: '#006f62', pink: '#f
       </div>
       {data.demo === 'gesture' && <GestureDemo webcam={false} />}
       {data.demo === 'solver' && <SolverDemo />}
+      {data.demo === 'reader' && <ReaderDemo />}
     </div>
   </header>
   <main id="main" class="on-white">

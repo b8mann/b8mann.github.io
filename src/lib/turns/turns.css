@@ -56,6 +56,8 @@
 .turn-sun .gap { border-radius: 50%; inset: auto; background: radial-gradient(closest-side, #5a88f4 58%, rgb(90 136 244 / 0)); }
 .turn-sun .warm { background: linear-gradient(#2b2f9e, #ff8a4c); }
 
+.turn-page .leaf, .turn-page .view { position: absolute; inset: 0 auto auto 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
+
 .turn-night .tint { background: linear-gradient(#26345f, #6d6fa6 55%, #e8a48c); mix-blend-mode: multiply; }
 .turn-night .sky { background: linear-gradient(#14171a 20%, #1f2a3c 60%, #55557f); }
 .turn-night .ridge { inset: auto auto 0; }
