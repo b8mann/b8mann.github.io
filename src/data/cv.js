@@ -1,5 +1,5 @@
 // The CV, word for word as in public/Pratik-Shah-CV.pdf. When the PDF changes, change this too, then update `pdf` below: the tests compare them.
-export const pdf = '451972f55d05d2955d003f0fdad1bf653327977abaf0daa9384d616abbb8fdbf';
+export const pdf = '4f04bde35f7504af7a039fcfced5812610319353067e21a8d7a2d9c19d77a187';
 
 export const summary =
   'Master of Computing student at NUS specializing in ML and AI, with three years of software development in enterprise Java, .NET and Python for banking and government clients. Experienced in designing scalable RESTful APIs and implementing robust data processing solutions, with a proven track record of enhancing system performance and aligning technical solutions with business objectives.';
@@ -73,7 +73,7 @@ export const projects = [
     when: 'Prototype',
     points: [
       'End-to-end edge AI system that lets motorcyclists change songs with a gloved swipe, covering data collection, labelling, model training and real-time computer vision that runs entirely on the phone.',
-      'An ensemble of three depthwise-separable CNNs (42K parameters, 165 KB in total) classifies motion over half-second windows of live video. On unseen rides it reached 91% recall and 94% precision (29 of 32 swipes caught, 2 false skips).',
+      'An ensemble of three depthwise-separable CNNs (42K parameters, 165 KB in total) classifies motion over half-second windows of live video. On unseen rides it reached 91% recall and 94% precision.',
       'Trained in PyTorch on about seven minutes of ride footage plus home clips, using synthetic street lights, brightness, scale and frame-rate augmentation, label-swapped mirroring and oversampling of rare swipes.',
       'Runs on a custom CNN inference engine in pure Kotlin, verified against PyTorch outputs. Exposure-corrected frame differences replaced hand landmarks after MediaPipe found a hand in only 19 of 3,898 gloved-ride frames.',
     ],
