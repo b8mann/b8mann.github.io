@@ -147,89 +147,84 @@ function dunes(el, { W, H, from, to, fromH, toH }) {
   } };
 }
 
-/** JediFy to Lookahead Reader: the nearer sun turns pink and swells until it is the marbled paper. */
-function sun(el, { W, H, to, toH }) {
-  const gap = add(el, 'gap'), warm = add(el, 'warm'), glow = add(el, 'glow'), disc = add(el, 'disc'), rim = add(el, 'rim'), paper = ground(rim, to, toH);
-  const d = desert(W, H), x0 = d.x(330), y0 = d.y(745), r0 = 50 * d.s, far = Math.hypot(W, H) / 2 + 40;
-  const mid = Math.min(W, H) * 0.24, g = r0 * 1.9;
-  // Sky where the sun was, down to the dune.
-  gap.style.cssText = `left:${x0 - g}px;top:${y0 - g}px;width:${g * 2}px;height:${g * 2}px;clip-path:inset(0 0 ${y0 + g - d.y(duneAt(0, 330 / 1920)) - 1}px 0)`;
-  // Full-size circles, scaled down. The paper is scaled back up by as much, so it stays put while its edge grows.
-  const pale = add(disc, 'pale');
-  for (const c of [disc, rim]) c.style.cssText = `width:${far * 2}px;height:${far * 2}px`;
+/** The front of the book, drawn once: cloth boards, a stamped frame, and JediFy's two suns. */
+function boards(c) {
+  const w = c.width = 620, h = c.height = Math.round(620 / 0.72), g = c.getContext('2d'), next = random(7);
+  g.fillStyle = '#7c1b45'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = i % 2 ? 'rgb(255 190 215 / 0.05)' : 'rgb(40 0 20 / 0.08)'; const x = next() * w, y = next() * h; if (i % 3) g.fillRect(x, y, 26, 1); else g.fillRect(x, y, 1, 26); }
+  // The groove where the cover bends.
+  const hinge = g.createLinearGradient(0, 0, 70, 0);
+  hinge.addColorStop(0, 'rgb(30 0 15 / 0.35)'); hinge.addColorStop(0.5, 'rgb(30 0 15 / 0.05)'); hinge.addColorStop(0.68, 'rgb(30 0 15 / 0.5)'); hinge.addColorStop(0.8, 'rgb(255 190 215 / 0.18)'); hinge.addColorStop(1, 'rgb(255 190 215 / 0)');
+  g.fillStyle = hinge; g.fillRect(0, 0, 70, h);
+  g.strokeStyle = g.fillStyle = '#ffd6e4'; g.lineWidth = 5; g.strokeRect(96, 44, w - 140, h - 88); g.lineWidth = 2; g.strokeRect(108, 56, w - 164, h - 112);
+  const mid = 96 + (w - 140) / 2;
+  g.beginPath(); g.arc(mid - 32, 250, 66, 0, 7); g.fill(); g.beginPath(); g.arc(mid + 72, 284, 28, 0, 7); g.fill();
+  g.lineWidth = 4; g.lineCap = 'round';
+  for (const [y, a] of [[342, 15], [366, 11]]) { g.beginPath(); for (let x = mid - 150; x <= mid + 150; x += 6) g.lineTo(x, y + Math.sin((x - mid) / 48 + y) * a); g.stroke(); }
+  g.textAlign = 'center'; g.font = `600 62px Georgia, 'Noto Serif', serif`;
+  g.fillText('Pride', mid, 500); g.fillText('and Prejudice', mid, 574);
+  g.font = `34px Georgia, 'Noto Serif', serif`; g.fillText('Jane Austen', mid, 720);
+}
+
+/** JediFy to Lookahead Reader: a book rises out of the dunes and its cover opens on the marbled endpaper. */
+function book(el, { W, H, to, toH }) {
+  const dusk = add(el, 'dusk'), tome = add(el, 'tome');
+  // Full size when the page fills the screen, and scaled down until then.
+  const PW = Math.max(W, H * 0.72) * 1.14, PH = PW / 0.72, k0 = Math.min(H * 0.62, (W * 0.7) / 0.72) / PH;
+  const box = (e, grow = 0) => { e.style.cssText = `left:${-PW / 2 - grow}px;top:${-PH / 2 - grow}px;width:${PW + grow * 2}px;height:${PH + grow * 2}px`; return e; };
+  box(add(tome, 'board'), PW * 0.018); box(add(tome, 'leaves'));
+  const leaf = box(add(tome, 'leaf')), paper = ground(leaf, to, toH), gutter = add(leaf, 'gutter'), cover = box(add(tome, 'cover'), PW * 0.018);
   paper.style.cssText = `width:${W}px;height:${H}px`;
+  boards(add(cover, 'front', 'canvas')); add(cover, 'inside');
+  tome.style.perspective = `${PW * 2.6}px`;
   return { draw(p) {
-    const lift = span(p, 0.04, 0.62), x = mix(x0, W / 2, lift), y = mix(y0, H / 2, lift);
-    const r = mix(mix(r0, mid, span(p, 0.02, 0.48)), far, part(p, 0.36, 1) ** 2.1);
-    gap.style.opacity = part(p, 0.03, 0.06);
-    const place = (radius) => `translate3d(${x - far}px,${y - far}px,0) scale(${radius / far})`;
-    const inner = Math.max(1, r - mix(0, 14, span(p, 0.3, 0.5))), up = far / inner;
-    pale.style.opacity = 1 - span(p, 0.02, 0.32);
-    disc.style.transform = place(r);
-    rim.style.transform = place(inner);
-    paper.style.transform = `translate3d(${far - x * up}px,${far - y * up}px,0) scale(${up})`;
-    rim.style.opacity = span(p, 0.24, 0.5);
-    glow.style.transform = `translate(${x}px,${y}px) scale(${(r * 2.1) / 200})`;
-    glow.style.opacity = span(p, 0.02, 0.3) * 0.8;
-    warm.style.opacity = span(p, 0.05, 0.6) * 0.75;
+    const rise = span(p, 0, 0.36), open = span(p, 0.3, 0.8), near = part(p, 0.46, 1) ** 1.7;
+    // Pulled towards the middle of the open book while both halves show.
+    const aside = Math.min((PW * k0) / 2, W * 0.13) * span(p, 0.32, 0.56) * (1 - span(p, 0.6, 0.94));
+    const k = mix(k0 * mix(0.8, 1, rise), 1, near), x = W / 2 + aside, y = mix(H + PH * k0 * 0.62, H / 2, rise), tilt = -0.16 * (1 - span(p, 0.06, 0.44));
+    tome.style.transform = `translate3d(${x}px,${y}px,0) rotate(${tilt}rad) scale(${k})`;
+    // The window moves and its picture moves back, so the endpaper is already where the next sign has it.
+    paper.style.transform = `translate(${PW / 2}px,${PH / 2}px) scale(${1 / k}) rotate(${-tilt}rad) translate(${-x}px,${-y}px)`;
+    cover.style.transform = `rotateY(${-open * 176}deg)`;
+    gutter.style.opacity = 1 - span(p, 0.55, 0.96);
+    dusk.style.opacity = span(p, 0, 0.4) * 0.6;
   } };
 }
 
-/** Lookahead Reader to Cafe Finder: the page turns, and the tablecloth is under it. */
-const OPENING = 'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters. ';
-function page(el, { W, H, to, toH }) {
-  // The next sign shows through a window whose left side is the fold. The window moves and its picture moves back, so neither is painted again.
-  const leaf = add(el, 'leaf'), under = ground(leaf, to, toH), g = canvas(el, W, H), small = W < 700, reach = Math.hypot(W, H);
-  leaf.style.cssText = `width:${reach * 2}px;height:${reach * 2}px`;
-  under.style.cssText = `width:${W}px;height:${H}px`;
-  // The back of the page, printed once.
-  const back = document.createElement('canvas'), b = back.getContext('2d'), size = small ? 19 : 25, line = size * 1.62, edge = small ? 34 : W * 0.09;
-  back.width = W; back.height = H;
-  b.fillStyle = '#fdf6e9'; b.fillRect(0, 0, W, H);
-  b.fillStyle = '#3a332a'; b.font = `${size}px Georgia, 'Noto Serif', serif`;
-  const words = OPENING.repeat(6).split(' ');
-  for (let y = H * 0.09, i = 0; y < H * 0.93; y += line) {
-    let row = '';
-    while (i < words.length && b.measureText(row + words[i]).width < W - edge * 2) row += `${words[i++]} `;
-    b.fillText(row, edge, y);
-  }
+/** Lookahead Reader to Cafe Finder: a tablecloth is thrown over the page, ripples, and settles flat. */
+function cloth(el, { W, H, to, toH }) {
+  // Upright strips, each slid and slanted to meet the next, so the whole cloth bends without being painted again.
+  const n = W < 700 ? 18 : 32, wide = Math.ceil(W / n), tall = Math.round(H * 1.2), tile = 56 * rem(), size = Math.max(W, 620);
+  const strips = Array.from({ length: n }, (_, i) => {
+    const s = add(el, 'strip');
+    s.style.cssText = `left:${i * wide}px;width:${wide + 1}px;height:${tall}px;background-position:${(W - tile) / 2 - i * wide}px 0`;
+    return s;
+  });
+  // Light and shade in the folds: soft, so an eighth of the size is enough.
+  const folds = add(el, 'folds', 'canvas'), w = folds.width = Math.ceil(W / 8), h = folds.height = Math.ceil(H / 8), g = folds.getContext('2d');
+  const end = ground(el, to, toH);
   return { draw(p) {
-    // The fold runs from the right edge to the left, leaning as a page does when it is pulled from its lower corner.
-    const e = span(p, 0, 1) * 0.55 + part(p, 0, 1) * 0.45, lean = 0.34 * (1 - e) + 0.02, tan = Math.tan(lean);
-    const x = mix(W + H * 0.5 * Math.tan(0.36) + 4, -W * 0.06 - H * 0.02, e), at = (y) => x - (y - H / 2) * tan;
-    leaf.style.transform = `translate3d(${x}px,${H / 2}px,0) rotate(${lean}rad) translateY(${-reach}px)`;
-    under.style.transform = `translate3d(0,${reach}px,0) rotate(${-lean}rad) translate(${-x}px,${-H / 2}px)`;
-    g.clearRect(0, 0, W, H);
-    // Work along the fold: u points to the right of it, towards the new page.
-    g.save(); g.translate(x, H / 2); g.rotate(lean);
-    const wide = W * 0.16, shade = g.createLinearGradient(0, 0, wide, 0);
-    shade.addColorStop(0, 'rgb(90 35 5 / 0.42)'); shade.addColorStop(0.35, 'rgb(90 35 5 / 0.14)'); shade.addColorStop(1, 'rgb(90 35 5 / 0)');
-    g.globalAlpha = 1 - span(p, 0.8, 1); g.fillStyle = shade; g.fillRect(0, -reach, wide, reach * 2);
-    g.restore();
-    // The turned part is the page's right side, mirrored in the fold. Mirrored twice, its print reads the right way round.
-    const c = Math.cos(2 * lean), s = Math.sin(2 * lean), flip = new DOMMatrix([-c, -s, -s, c, 0, 0]), centre = new DOMMatrix().translate(x, H / 2);
-    const turned = centre.multiply(flip).multiply(new DOMMatrix().translate(-x, -H / 2)), base = g.getTransform();
-    const corner = (px, py) => turned.transformPoint(new DOMPoint(px, py));
-    const shape = [[at(0), 0], [W, 0], [W, H], [at(H), H]].filter(([px]) => px <= W + 0.01 || px === W).map(([px, py]) => corner(Math.min(px, W), py));
-    if (at(H) < W || at(0) < W) {
-      const top = Math.max(0, H / 2 + (x - W) / tan), q = at(0) < W ? shape : [corner(W, top), corner(W, H), corner(at(H), H)];
-      g.beginPath(); q.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](v.x, v.y)); g.closePath();
-      // Its free edge, which was the right side of the page, drops a shadow on the page below.
-      const from = q.at(-3), end = q.at(-2), deep = small ? 26 : 46;
-      g.save(); g.translate(from.x, from.y); g.rotate(Math.atan2(end.y - from.y, end.x - from.x) - Math.PI / 2);
-      const shadow = g.createLinearGradient(-deep, 0, 0, 0);
-      shadow.addColorStop(0, 'rgb(80 15 45 / 0)'); shadow.addColorStop(0.6, 'rgb(80 15 45 / 0.12)'); shadow.addColorStop(1, 'rgb(80 15 45 / 0.4)');
-      g.fillStyle = shadow; g.fillRect(-deep, 0, deep + 1, Math.hypot(end.x - from.x, end.y - from.y)); g.restore();
-      g.save(); g.clip();
-      g.setTransform(base.multiply(turned).multiply(new DOMMatrix([-1, 0, 0, 1, W, 0])));
-      g.drawImage(back, 0, 0);
-      g.setTransform(base); g.translate(x, H / 2); g.rotate(lean);
-      // Rounded where it bends.
-      const bend = W * 0.3, curve = g.createLinearGradient(-bend, 0, 0, 0);
-      curve.addColorStop(0, 'rgb(90 60 20 / 0)'); curve.addColorStop(0.55, 'rgb(90 60 20 / 0.16)'); curve.addColorStop(0.82, 'rgb(255 255 255 / 0.5)'); curve.addColorStop(1, 'rgb(90 60 20 / 0.34)');
-      g.fillStyle = curve; g.fillRect(-bend, -reach, bend, reach * 2);
-      g.restore();
+    const fall = span(p, 0, 0.92) * 0.6 + part(p, 0, 0.92) * 0.4, loose = span(p, 0, 0.2) * (1 - span(p, 0.6, 0.95));
+    const hang = mix(-H * 0.1, tall, fall), high = Math.min(H * 0.075, 70) * loose, t = p * 7;
+    const wave = (u) => Math.sin(u * 5.2 + t) * 0.62 + Math.sin(u * 11.3 - t * 1.4 + 1) * 0.3;
+    const hem = (x) => hang + wave(x / size) * high;
+    strips.forEach((s, i) => {
+      const a = hem(i * wide), b = hem((i + 1) * wide);
+      s.style.transform = `matrix(1,${(b - a) / wide},0,1,0,${a - tall})`;
+    });
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, w, h);
+    const across = g.createLinearGradient(0, 0, w, 0), down = g.createLinearGradient(0, 0, 0, Math.max(1, hang / 8));
+    for (let i = 0; i <= 24; i++) {
+      const u = ((i / 24) * W) / size, slope = (wave(u + 0.012) - wave(u - 0.012)) * loose;
+      across.addColorStop(i / 24, slope < 0 ? `rgb(255 240 220 / ${Math.min(0.5, -slope * 3)})` : `rgb(110 35 0 / ${Math.min(0.45, slope * 2.6)})`);
     }
+    g.fillStyle = across; g.beginPath(); g.moveTo(0, 0);
+    for (let x = 0; x <= w; x += 2) g.lineTo(x, hem(x * 8) / 8 - 0.6);
+    g.lineTo(w, 0); g.fill();
+    down.addColorStop(0, 'rgb(0 0 0 / 0.15)'); down.addColorStop(1, '#000');
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = down; g.fillRect(0, 0, w, h);
+    end.style.opacity = span(p, 0.88, 1);
   } };
 }
 
@@ -349,4 +344,4 @@ function night(el, { W, H, to, toH }) {
   } };
 }
 
-export const SCENES = [['map', map, { length: 0.6 }], ['dunes', dunes, { take: 0.62, over: true }], ['sun', sun], ['page', page], ['crossword', crossword], ['snow', snow], ['night', night]];
+export const SCENES = [['map', map, { length: 0.6 }], ['dunes', dunes, { take: 0.62, over: true }], ['book', book], ['cloth', cloth], ['crossword', crossword], ['snow', snow], ['night', night]];
