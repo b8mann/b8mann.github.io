@@ -1,0 +1,31 @@
+---
+// What happens between a page of text and a voice in Lookahead Reader.
+const steps = [
+  { lane: 'text', name: 'Read the page', how: 'Split it into lines of speech and narration.' },
+  { lane: 'text', name: 'Try the written rules', how: '“Said Mrs. Bennet” usually settles it. Most lines get no name here.' },
+  { lane: 'who', tag: 'Speaker model', name: 'Ettin-150M checks every line', how: 'It reads about 1,024 tokens of the text around the line, finds the people in it, and says how sure it is of one.' },
+  { lane: 'split' },
+  { lane: 'voice', tag: 'Voice model', name: 'Say it in that voice', how: 'Kokoro-82M turns the words into sound, a few sentences ahead of the one you hear.' },
+  { lane: 'text', name: 'Play it and mark the line', how: 'In the colour of the person speaking. Tap a line to correct it, and your answer always wins.' },
+];
+---
+<figure>
+  <ol>
+    {steps.map((s) => s.lane === 'split'
+      ? <li class="split"><div><strong>94% sure</strong><span>It can name a line the rules left empty. At 90% it can overrule them.</span></div><div><strong>Less sure</strong><span>The rule’s answer stands. With no answer, the narrator reads it.</span></div></li>
+      : <li class={s.lane}>{s.tag && <em>{s.tag}</em>}<strong>{s.name}</strong><span>{s.how}</span></li>)}
+  </ol>
+  <figcaption>Both models run on the phone itself.</figcaption>
+</figure>
+<style>
+  figure ol { display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+  li, .split > div { position: relative; padding: 0.9rem 1.1rem; border-radius: 0.7rem; background: #f1eee8; }
+  .who { background: var(--pink); }
+  .voice { background: var(--ink); color: var(--white); }
+  li.split { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 0.8rem; padding: 0; background: none; }
+  .split > div { margin: 0; background: none; border: 3px solid var(--ink); }
+  li:not(:first-child)::before { content: ''; position: absolute; top: -1.28rem; left: calc(50% - 0.35rem); width: 0.7rem; height: 0.7rem; border: solid var(--ink); border-width: 0 3px 3px 0; rotate: 45deg; }
+  strong, li span, em { display: block; line-height: 1.3; }
+  strong { font-size: 1.25rem; }
+  em { margin-bottom: 0.2rem; font-style: normal; font-weight: 600; font-size: 1rem; }
+</style>

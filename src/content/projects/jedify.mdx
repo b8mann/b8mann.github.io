@@ -1,0 +1,113 @@
+---
+name: JediFy
+order: 1
+sign: cobalt
+icon: hand-waving
+headline: Gloves on, wrong song playing?
+teaser: "An Android app that changes songs with a hand gesture."
+summary: "JediFy (Jedi + Spotify) skips it when you swipe a hand past the phone, or hold up a sideways peace sign. An Android app for motorcyclists, so nobody has to touch a screen."
+status: Prototype, version 0.7. Its swipe network caught 29 of 32 swipes on its first new rides.
+stack: [Kotlin, PyTorch, CameraX, MediaPipe, Android media sessions]
+glance: "JediFy changes the song on a swipe or a peace sign. A small neural network, trained on my own ride clips, finds the swipe on the phone itself."
+demo: gesture
+---
+import SwipeNet from '../../components/figures/SwipeNet.astro';
+import Version from '../../components/figures/Version.astro';
+
+## The name is the idea
+
+JediFy is Jedi plus Spotify. A Jedi raises a hand and something across the room moves. JediFy does the same to a playlist: raise a hand, and the song changes.
+
+That sets the rule for the whole app. If a ride needs you to touch the screen, the app has failed. The gesture has to work from the handlebar, and it has to be deliberate, because a hand moving near a phone is usually just a hand.
+
+## The problem
+
+A phone on a handlebar mount is showing Waze. The rider is wearing gloves and wants the next song. Touching the screen is the wrong answer.
+
+## How it works
+
+There are two ways to control the music, and the rider picks one. Both run on the phone, with no connection needed.
+
+**Swipe.** Move a hand right for the next song or left for the previous one. This is the part that took three versions.
+
+**Peace sign.** Hold a sideways peace sign for 600 ms to skip. Google's MediaPipe hand model finds 21 points on the hand, and a few geometric checks look for two fingers extended and spread, two folded, and the hand lying flat. If tracking drops out or the hand drifts, the clock restarts.
+
+The camera is not always on. It opens for the first 20 seconds of a track, and only while Waze is in front and music is playing.
+
+## Three versions of a swipe
+
+Each version showed the next one what to look at: first the hand, then movement, then the shape of a swipe.
+
+<Version n={1} title="Version 1: find the hand">
+
+MediaPipe finds 21 points on a hand, and the app followed them across the picture. It works well on bare hands, so it still runs the peace sign.
+
+On a gloved ride it found a hand in 19 of 3,898 frames. The model learned from bare hands, and a riding glove does not look like one. So the next version stopped looking for a hand.
+
+</Version>
+
+<Version n={2} title="Version 2: read the direction">
+
+Subtract one small grey picture from the next, and only what moved is left. Take the middle of it. If that middle crosses the picture to the right, it is a right swipe.
+
+No training, and gloves no longer matter. When stopped, it caught 6 of 6 swipes. While riding it caught 2 of 22, because trees, bridges and a flapping jacket move too. The difference picture was the right input. It needed something better than a rule to read it.
+
+</Version>
+
+<Version n={3} title="Version 3: learn what a swipe looks like">
+
+A small convolutional network (CNN) looks at the same kind of differences, and learned from real ride clips which ones are a swipe. On the first rides it had not trained on, it caught 29 of 32.
+
+</Version>
+
+## Inside the network
+
+<SwipeNet />
+
+**Differences, not pictures.** The network never sees the glove as such, only what moved. The middle value of each difference is subtracted too, so a jump in the camera's exposure mostly disappears.
+
+**Small on purpose.** A normal convolution mixes space and channels in one step. A depthwise-separable block does it in two: one 3 × 3 filter for each channel, then a 1 × 1 mix across them. Going from 64 to 96 channels takes 6,720 weights that way instead of 55,296.
+
+**Three copies vote.** They were trained from different random starts, and each makes different mistakes, so the app averages their answers. All three fit in 165 KB.
+
+**When it acts.** Two answers in a row must average at least 80%. Then it ignores swipes for 1.2 seconds, because a hand coming back looks like a swipe the other way.
+
+## Training it
+
+The app can record short clips to the rider's own Google Drive. The swipes in them were marked by eye. That gave about seven minutes of video from three rides, plus clips made at home.
+
+Seven minutes is very little, so each clip was varied as it was used:
+
+- Brightness, contrast, zoom, position and frame rate were changed at random.
+- Fake street lights were added, moving through the picture.
+- Clips were mirrored and their labels swapped, so every right swipe is also a left swipe.
+
+Swipes are rare in a ride, so a third of each batch of 96 was swipes. Training ran in PyTorch for 1,000 steps, with cross-entropy loss and the AdamW optimiser.
+
+The phone does not run PyTorch. The network is about 180 lines of plain Kotlin, and a test checks that both give the same answers.
+
+## Results on new rides
+
+On 1 January it ran live on the phone, on rides it had not trained on:
+
+| 1 January | Swipes caught | False skips |
+|---|---|---|
+| Daylight | 13 of 13 | 0 |
+| Night | 16 of 19 | 2 |
+| Total | 29 of 32 | 2 |
+
+The false skips were probably street lamps passing overhead.
+
+## What is still unproven
+
+That is 6.4 minutes of video, with one rider and one pair of gloves, and the swipes were marked by eye. Night needs more work.
+
+Covering the phone's proximity sensor twice is meant to open the camera later in a song. It does not work yet.
+
+Rain, battery use and the network's speed on the phone have not been measured.
+
+81 unit tests cover the detectors, the camera timing, the display and the updater.
+
+## The demo on this page
+
+It shows the gestures using the app's hand-tracking rules, which work with bare hands. It does not run the new swipe network.

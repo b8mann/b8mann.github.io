@@ -1,0 +1,28 @@
+---
+// One step in JediFy's story, with a small drawing of what that version looks at.
+interface Props { n: 1 | 2 | 3; title: string }
+const { n, title } = Astro.props;
+// The 21 points of MediaPipe's hand model, on an open hand.
+const P = [[50, 92], [34, 84], [22, 72], [13, 62], [5, 53], [34, 54], [30, 37], [28, 26], [26, 15], [47, 51], [46, 32], [45, 20], [45, 8], [59, 54], [61, 36], [63, 25], [64, 14], [70, 60], [76, 47], [80, 38], [84, 29]];
+const bones = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]];
+---
+<section class="version">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    {n === 1 && <>{bones.map((b) => <polyline points={b.map((i) => P[i].join()).join(' ')} />)}{P.map(([x, y]) => <circle cx={x} cy={y} r="3.1" />)}</>}
+    {n === 2 && <><g class="was"><ellipse cx="18" cy="52" rx="13" ry="22" /><ellipse cx="40" cy="48" rx="13" ry="22" /></g><ellipse class="is" cx="66" cy="45" rx="14" ry="23" /><path class="go" d="M18 52 40 48 66 45 92 42M82 34l11 8-9 10" />{[[18, 52], [40, 48], [66, 45]].map(([x, y]) => <circle class="mid" cx={x} cy={y} r="4" />)}</>}
+    {n === 3 && <>{[[4, 10, 20, 80, 3], [34, 26, 14, 48, 5], [66, 38, 8, 24, 7]].map(([x, y, w, h, c]) => Array.from({ length: c }, (_, i) => <rect x={x + (c - 1 - i) * 3} y={y} width={w} height={h} rx="1" />))}</>}
+  </svg>
+  <div><h3>{title}</h3><slot /></div>
+</section>
+<style>
+  .version { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.6rem; margin-top: 2rem; }
+  .version h3 { margin-top: 0; }
+  svg { width: 100%; fill: none; stroke: var(--cobalt); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+  circle { fill: var(--cobalt); stroke: none; }
+  .was ellipse { fill: #dfe7ff; stroke: none; }
+  .is { fill: #a9bdfb; stroke: none; }
+  .go { stroke: var(--ink); }
+  .mid { fill: var(--ink); }
+  rect { fill: #dfe7ff; stroke-width: 1.6; }
+  @media (max-width: 30rem) { .version { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; } svg { width: 5.5rem; } }
+</style>

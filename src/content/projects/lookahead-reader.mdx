@@ -1,0 +1,115 @@
+---
+name: Lookahead Reader
+order: 3
+sign: pink
+icon: book-open-text
+headline: Every character, one voice?
+teaser: "An Android e-book reader that gives each character a voice."
+summary: "Lookahead Reader is an e-book app for Android that reads aloud. It works out who is speaking and gives each character their own voice and colour, all on the phone."
+status: Prototype, running on my phone.
+stack: [Kotlin, Readium, Ettin-150M, Kokoro-82M, sherpa-onnx]
+glance: "Lookahead Reader reads e-books aloud. A language model on the phone works out who is speaking and gives each character a voice."
+demo: reader
+---
+import ReaderFlow from '../../components/figures/ReaderFlow.astro';
+import SpeakerScores from '../../components/figures/SpeakerScores.astro';
+
+## The problem
+
+Text-to-speech reads a whole book in one voice. When two people talk, you have to work out who said what, and often the book does not say. "You want to tell me, and I have no objection to hearing it" has no "said Mr. Bennet" after it. A reader knows who it is. The phone does not.
+
+So the app needs two models: one to decide who is speaking, and one to speak.
+
+## From page to voice
+
+<ReaderFlow />
+
+## Model one: who is speaking?
+
+### The paper it started from
+
+[Improving Automatic Quotation Attribution in Literary Novels](https://arxiv.org/abs/2307.03734) (Vishnubhotla, Rudzicz, Hirst and Hammond, 2023) splits the problem into four: find the characters, work out which names and pronouns mean the same person, find the quotations, and give each one a speaker.
+
+Its numbers show where the difficulty is. On novels the best model had not seen, it got 97% of lines right when the text names the speaker, as in "Elizabeth said". On the rest it got 53%.
+
+Those tests were also given a list of each novel's characters, made by people. An app that opens any book has no such list.
+
+### What was built from it
+
+**First, rules.** Patterns such as "said Mrs. Bennet" are rarely wrong, but they leave most lines without a name.
+
+**Then a small model.** ELECTRA-small, with 13.5 million parameters, takes about 14 MB. It sees roughly 350 to 400 words at a time.
+
+**Then Ettin-150M.** This is an open model from Johns Hopkins University with 150 million parameters, fine-tuned for this job. It reads more text at once, and it beat the other models tried, including a smaller Ettin. It finds the people in the text itself, so it needs no list.
+
+The rules still run first. The model can fill their gaps or overrule them, but only when it is very sure.
+
+### What it learned from
+
+About 39,000 lines came from the [Project Dialogism Novel Corpus](https://github.com/Priya22/project-dialogism-novel-corpus), the paper's own dataset, where people labelled the speaker of every line in classic novels. Modern fiction is written differently, so lines from it were added, labelled mostly by a larger language model.
+
+More books helped. Trained on a quarter, half and all of the titles, it got 73%, 77% and 81% right.
+
+### How well it does
+
+It is allowed to be unsure. A wrong voice is worse than none, so an unsure line goes to the narrator.
+
+<SpeakerScores>The two tests used different books, so compare bars within a test, not across them. Neither can be compared with the paper's figures.</SpeakerScores>
+
+### Making it fit a phone
+
+The phone's copy stores its weights in 8 bits. That makes the file a quarter of the size, and it gives the same answer on 98.6% of lines. A chapter takes about 15 seconds.
+
+## Model two: the voices
+
+[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) is an open speech model with 82 million parameters. It turns the sounds of a sentence, plus a voice, into audio. It runs on the phone through sherpa-onnx.
+
+It comes with ready-made voices. Heart is one of them, and narrates. Two more were made by fine-tuning on recordings by the audiobook readers Cori Samuel and John Van Stan.
+
+### Teaching it a voice
+
+A second model scored how alike two voices sound, where 1 is identical:
+
+| Compared with recordings of John | Score |
+|---|---|
+| A ready-made Kokoro voice | 0.03 |
+| The fine-tuned voice | 0.71 |
+| Other recordings of John himself | 0.75 |
+
+It sounded like him, but it stretched about 15% of its words. John acts when he reads, and the model had learned his acting as if it were pronunciation. Borrowing half of its rhythm from Heart brought that down to 5%. Cori is a calmer reader, and her voice stretches 4%.
+
+## Why it is called Lookahead
+
+Good speech takes a phone time to make. Made one sentence at a time, it left a gap of more than a second between sentences. Lookahead Reader makes the next ones while the current one plays.
+
+| On a Galaxy S25+ | |
+|---|---|
+| Gap between sentences, without looking ahead | 1.1 to 1.2 s |
+| Longest gap in a 31-minute listen, looking ahead | 0.07 s |
+| Work for each second of speech | about 0.4 s |
+
+## Odd things books do
+
+**One person, many names.** The app joins two names only when the book clearly says they are the same person, and only from what has been read so far, so it does not give away the plot.
+
+**Thoughts.** Each chapter's main character voices the thoughts in it.
+
+**Books told as "I".** The model did not know who "I" was, so these needed their own fix.
+
+**[Square brackets].** In some books they are a message from a machine, and in others a text from a person. The app has to tell which.
+
+**What did not help.** Giving the model a memory of earlier chapters gained less than one point, so it was left out.
+
+## What is still unfinished
+
+Some lines still get the wrong speaker, or none. Corrections fix the line but do not teach the model yet.
+
+It is heavy work for a phone: up to 1.7 GB of memory, and a battery that lasts roughly three and a half hours with the screen on.
+
+## The demo on this page
+
+The page is from Pride and Prejudice. It was recorded in advance, and the speakers were marked by hand. The bar fills at the speed measured on the phone. It does not run the app or its models.
+
+## Credits
+
+The Project Dialogism Novel Corpus is by Krishnapriya Vishnubhotla, Adam Hammond and Graeme Hirst. It and the recordings by Cori Samuel and John Van Stan are listed as [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The fine-tuned voices are changed from those recordings, and neither reader has endorsed this project. Readium's Kotlin toolkit lays out the books.
