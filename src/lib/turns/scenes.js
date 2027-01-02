@@ -169,68 +169,85 @@ function boards(c) {
 /** JediFy to Raconteur Reader: a book rises out of the dunes and its cover opens on the marbled endpaper. */
 function book(el, { W, H, to, toH }) {
   const dusk = add(el, 'dusk'), tome = add(el, 'tome');
-  // Full size when the page fills the screen, and scaled down until then.
-  const PW = Math.max(W, H * 0.72) * 1.14, PH = PW / 0.72, k0 = Math.min(H * 0.62, (W * 0.7) / 0.72) / PH;
-  const box = (e, grow = 0) => { e.style.cssText = `left:${-PW / 2 - grow}px;top:${-PH / 2 - grow}px;width:${PW + grow * 2}px;height:${PH + grow * 2}px`; return e; };
-  box(add(tome, 'board'), PW * 0.018); box(add(tome, 'leaves'));
-  const leaf = box(add(tome, 'leaf')), paper = ground(leaf, to, toH), gutter = add(leaf, 'gutter'), cover = box(add(tome, 'cover'), PW * 0.018);
+  // Built a little larger than it is when closed, and scaled up from there: layers as big as the last frame are too heavy.
+  const ph = Math.round(Math.min(H * 0.62, (W * 0.7) / 0.72) * 1.3), pw = Math.round(ph * 0.72), edge = pw * 0.018;
+  const closed = 1 / 1.3, full = (Math.max(W, H * 0.72) * 1.14) / pw;
+  const box = (e, grow = 0) => { e.style.cssText = `left:${-pw / 2 - grow}px;top:${-ph / 2 - grow}px;width:${pw + grow * 2}px;height:${ph + grow * 2}px`; return e; };
+  const block = box(add(tome, 'block'), edge), leaf = box(add(tome, 'leaf')), paper = ground(leaf, to, toH), gutter = add(leaf, 'gutter');
+  // Two single-sided covers, never both showing: one that turns over in 3D costs several times as much.
+  const front = box(add(tome, 'front', 'canvas'), edge), inside = box(add(tome, 'inside'), edge), deep = `perspective(${pw * 2.6}px)`;
   paper.style.cssText = `width:${W}px;height:${H}px`;
-  boards(add(cover, 'front', 'canvas')); add(cover, 'inside');
-  tome.style.perspective = `${PW * 2.6}px`;
+  boards(front);
+  block.style.setProperty('--edge', `${edge}px`);
+  const show = (e, on) => { e.style.visibility = on ? 'visible' : 'hidden'; };
   return { draw(p) {
-    const rise = span(p, 0, 0.36), open = span(p, 0.3, 0.8), near = part(p, 0.46, 1) ** 1.7;
+    const rise = span(p, 0, 0.34), open = span(p, 0.32, 0.8), near = part(p, 0.46, 1) ** 1.7, turn = open * 176;
     // Pulled towards the middle of the open book while both halves show.
-    const aside = Math.min((PW * k0) / 2, W * 0.13) * span(p, 0.32, 0.56) * (1 - span(p, 0.6, 0.94));
-    const k = mix(k0 * mix(0.8, 1, rise), 1, near), x = W / 2 + aside, y = mix(H + PH * k0 * 0.62, H / 2, rise), tilt = -0.16 * (1 - span(p, 0.06, 0.44));
-    tome.style.transform = `translate3d(${x}px,${y}px,0) rotate(${tilt}rad) scale(${k})`;
-    // The window moves and its picture moves back, so the endpaper is already where the next sign has it.
-    paper.style.transform = `translate(${PW / 2}px,${PH / 2}px) scale(${1 / k}) rotate(${-tilt}rad) translate(${-x}px,${-y}px)`;
-    cover.style.transform = `rotateY(${-open * 176}deg)`;
-    gutter.style.opacity = 1 - span(p, 0.55, 0.96);
+    const aside = Math.min((pw * closed) / 2, W * 0.13) * span(p, 0.33, 0.56) * (1 - span(p, 0.6, 0.94));
+    // It is straight before it opens, so the window onto the paper is never cut at an angle.
+    const k = mix(closed * mix(0.8, 1, rise), full, near), x = W / 2 + aside, y = mix(H + ph * closed * 0.62, H / 2, rise), tilt = -0.16 * (1 - span(p, 0.06, 0.32));
+    tome.style.transform = `translate(${x}px,${y}px) rotate(${tilt}rad) scale(${k})`;
+    show(leaf, open > 0); show(front, turn < 90);
+    show(inside, turn >= 90 && x - (pw / 2) * k > 0);
+    if (open > 0) {
+      // The window moves and its picture moves back, so the endpaper is already where the next sign has it.
+      paper.style.transform = `translate(${pw / 2}px,${ph / 2}px) scale(${1 / k}) translate(${-x}px,${-y}px)`;
+      gutter.style.opacity = 1 - span(p, 0.55, 0.96);
+      if (turn < 90) front.style.transform = `${deep} rotateY(${-turn}deg)`; else inside.style.transform = `${deep} rotateY(${180 - turn}deg)`;
+    } else front.style.transform = 'none';
     dusk.style.opacity = span(p, 0, 0.4) * 0.6;
   } };
 }
 
 /** Raconteur Reader to Cafe Finder: a tablecloth is thrown over the page, ripples, and settles flat. */
+const napkin = photo('/textures/napkin.webp');
 function cloth(el, { W, H, to, toH }) {
   // Upright strips, each slid and slanted to meet the next, so the whole cloth bends without being painted again.
-  const n = W < 700 ? 18 : 32, wide = Math.ceil(W / n), tall = Math.round(H * 1.2), tile = 56 * rem(), size = Math.max(W, 620);
-  // Shade is soft, so an eighth of the size is enough: one layer under the cloth, one in its folds.
-  const w = Math.ceil(W / 8), h = Math.ceil(H / 8);
-  const soft = () => { const c = add(el, 'soft', 'canvas'); c.width = w; c.height = h; return c.getContext('2d'); };
-  const under = soft();
+  const n = W < 700 ? 16 : 24, wide = Math.ceil(W / n), tall = Math.round(H * 1.2), tile = 56 * rem(), size = Math.max(W, 620);
+  const wave = (u, t) => Math.sin(u * 5.2 + t) * 0.62 + Math.sin(u * 11.3 - t * 1.4 + 1) * 0.3;
+  // The hem's shadow: soft, so an eighth of the size is enough, and only a band that follows the hem down.
+  const shade = add(el, 'shade', 'canvas'), g = shade.getContext('2d'), deep = 232;
+  shade.width = Math.ceil(W / 8); shade.height = deep / 8;
+  // Each strip is a picture drawn once, folds and hem included: as an element with a background, Chrome repainted it every frame.
+  const scale = Math.min(devicePixelRatio || 1, 1.5);
   const strips = Array.from({ length: n }, (_, i) => {
-    const s = add(el, 'strip');
-    s.style.cssText = `left:${i * wide}px;width:${wide + 1}px;height:${tall}px;background-position:${(W - tile) / 2 - i * wide}px 0`;
+    const s = add(el, 'strip', 'canvas');
+    s.width = Math.ceil((wide + 1) * scale); s.height = Math.ceil(tall * scale);
+    s.style.cssText = `left:${i * wide}px;width:${wide + 1}px;height:${tall}px`;
     return s;
   });
-  const g = soft();
+  function weave() {
+    strips.forEach((s, i) => {
+      const g = s.getContext('2d'), x = i * wide, folds = g.createLinearGradient(0, 0, wide, 0);
+      g.scale(s.width / (wide + 1), s.height / tall);
+      g.fillStyle = '#ff8a4c'; g.fillRect(0, 0, wide + 1, tall);
+      for (let top = 0; top < tall; top += tile) for (let left = (W - tile) / 2 - Math.ceil((W - tile) / 2 / tile) * tile; left < W; left += tile) if (left < x + wide + 1 && left + tile > x) g.drawImage(napkin, left - x, top, tile, tile);
+      for (let q = 0; q <= 4; q++) {
+        const at = (x + (q * wide) / 4) / size, slope = wave(at + 0.012, 1.6) - wave(at - 0.012, 1.6);
+        folds.addColorStop(q / 4, slope < 0 ? `rgb(255 240 220 / ${Math.min(0.4, -slope * 2.6)})` : `rgb(110 35 0 / ${Math.min(0.36, slope * 2.1)})`);
+      }
+      g.fillStyle = folds; g.fillRect(0, 0, wide + 1, tall);
+      g.fillStyle = 'rgb(150 55 10 / 0.4)'; g.fillRect(0, tall - 14, wide + 1, 1.5);
+      g.fillStyle = 'rgb(255 235 215 / 0.8)'; g.fillRect(0, tall - 2, wide + 1, 2);
+    });
+  }
+  napkin.decode().then(weave, () => {});
   const end = ground(el, to, toH);
   return { draw(p) {
     const fall = span(p, 0, 0.92) * 0.6 + part(p, 0, 0.92) * 0.4, loose = span(p, 0, 0.2) * (1 - span(p, 0.6, 0.95));
-    const hang = mix(-H * 0.1, tall, fall), high = Math.min(H * 0.075, 70) * loose, t = p * 7;
-    const wave = (u) => Math.sin(u * 5.2 + t) * 0.62 + Math.sin(u * 11.3 - t * 1.4 + 1) * 0.3;
-    const hem = (x) => hang + wave(x / size) * high;
+    const hang = mix(-H * 0.1, tall, fall), high = Math.min(H * 0.075, 70) * loose, t = p * 3.2;
+    const hem = (x) => hang + wave(x / size, t) * high;
     strips.forEach((s, i) => {
       const a = hem(i * wide), b = hem((i + 1) * wide);
       s.style.transform = `matrix(1,${(b - a) / wide},0,1,0,${a - tall})`;
     });
-    under.clearRect(0, 0, w, h);
-    under.strokeStyle = 'rgb(70 10 40 / 0.1)';
-    for (const wide of [2, 4, 6, 8]) { under.lineWidth = wide; under.beginPath(); for (let x = -2; x <= w + 2; x += 2) under.lineTo(x, hem(x * 8) / 8); under.stroke(); }
-    g.globalCompositeOperation = 'source-over';
-    g.clearRect(0, 0, w, h);
-    const across = g.createLinearGradient(0, 0, w, 0), down = g.createLinearGradient(0, 0, 0, Math.max(1, hang / 8));
-    for (let i = 0; i <= 24; i++) {
-      const u = ((i / 24) * W) / size, slope = (wave(u + 0.012) - wave(u - 0.012)) * loose;
-      across.addColorStop(i / 24, slope < 0 ? `rgb(255 240 220 / ${Math.min(0.5, -slope * 3)})` : `rgb(110 35 0 / ${Math.min(0.45, slope * 2.6)})`);
+    shade.style.transform = `translateY(${hang - deep / 2}px)`;
+    if (hang < H + deep) {
+      g.clearRect(0, 0, shade.width, shade.height);
+      g.strokeStyle = 'rgb(70 10 40 / 0.1)';
+      for (const thick of [2, 4, 6, 8]) { g.lineWidth = thick; g.beginPath(); for (let x = -2; x <= shade.width + 2; x += 2) g.lineTo(x, (hem(x * 8) - hang + deep / 2) / 8); g.stroke(); }
     }
-    g.fillStyle = across; g.beginPath(); g.moveTo(0, 0);
-    for (let x = 0; x <= w; x += 2) g.lineTo(x, hem(x * 8) / 8 - 0.6);
-    g.lineTo(w, 0); g.fill();
-    down.addColorStop(0, 'rgb(0 0 0 / 0.15)'); down.addColorStop(1, '#000');
-    g.globalCompositeOperation = 'destination-in'; g.fillStyle = down; g.fillRect(0, 0, w, h);
-    end.style.opacity = span(p, 0.88, 1);
+    end.style.opacity = span(p, 0.82, 1);
   } };
 }
 
