@@ -32,7 +32,7 @@ There are two ways to control the music, and the rider picks one. Both run on th
 
 After a swipe there is a short pause before the next can count, because a hand coming back looks like a swipe the other way.
 
-The camera is not always on. It opens for the first 20 seconds of a track, and only while Waze is in front and music is playing. After that, covering the proximity sensor twice wakes it for 8 seconds.
+The camera is not always on. It opens for the first 20 seconds of a track, and only while Waze is in front and music is playing.
 
 ## What failed
 
@@ -61,6 +61,8 @@ The false skips were probably street lamps passing overhead.
 ## What is still unproven
 
 That is 6.4 minutes of video, with one rider and one pair of gloves, and the swipes were marked by eye. Night needs more work.
+
+Covering the phone's proximity sensor twice is meant to open the camera later in a song. It does not work yet.
 
 Rain, battery use and the network's speed on the phone have not been measured.
 
