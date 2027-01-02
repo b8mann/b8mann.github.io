@@ -6,7 +6,7 @@ icon: hand-waving
 headline: Gloves on, wrong song playing?
 teaser: "An Android app that changes songs with a hand gesture."
 summary: "JediFy (Jedi + Spotify) skips it when you swipe a hand past the phone, or hold up a sideways peace sign. An Android app for motorcyclists, so nobody has to touch a screen."
-status: Prototype, version 0.7. The new swipe network is not road-tested.
+status: Prototype, version 0.7. It caught 29 of 32 swipes on its first new rides.
 stack: [Kotlin, PyTorch, CameraX, MediaPipe, Android media sessions]
 glance: "JediFy changes the song on a swipe or a peace sign. A small neural network, trained on my own ride clips, finds the swipe on the phone itself."
 demo: gesture
@@ -40,7 +40,7 @@ The camera is not always on. It opens for the first 20 seconds of a track, and o
 
 **Movement alone was not enough.** Version 0.6 dropped the hand model for swipes and measured what changed between pictures. On the next ride it caught 6 of 6 swipes when stopped and 2 of 22 while riding, because at speed the trees, the bridges and a flapping jacket are moving too.
 
-**So it learned from rides.** The app can record short clips to the rider's own Google Drive. Those were labelled by hand and used to train a network from scratch.
+**So it learned from rides.** The app can record short clips to the rider's own Google Drive. The swipes in them were marked by eye and used to train a network from scratch.
 
 ## The network
 
@@ -48,21 +48,21 @@ It gets eight grey pictures of 64 by 36 pixels and sees only the differences bet
 
 It was trained in PyTorch and runs in plain Kotlin, with a test that checks the two give the same answers.
 
-To score the method, one whole ride at a time was kept out of the training:
+On 1 January it ran live on the phone, on rides it had not trained on:
 
-| Ride kept out | Swipes caught | False skips |
+| 1 January | Swipes caught | False skips |
 |---|---|---|
-| 27 December | 11 of 13 | 1 |
-| 31 December | 31 of 31 | 2 |
-| Night ride | 12 of 12 | 0 |
+| Daylight | 13 of 13 | 0 |
+| Night | 16 of 19 | 2 |
+| Total | 29 of 32 | 2 |
 
-The false skips were a flyover passing overhead, the phone going into its mount, and a hand being taken away.
+The false skips were probably street lamps passing overhead.
 
 ## What is still unproven
 
-Those scores are probably kind. They come from seven minutes of video with one rider and one bike, and the settings were chosen on the same scores. The network in the app was trained on every clip, so no unseen ride is left to test it on. The next ride is the real test.
+That is 6.4 minutes of video, with one rider and one pair of gloves, and the swipes were marked by eye. Night needs more work.
 
-Rain and battery use have not been measured.
+Rain, battery use and the network's speed on the phone have not been measured.
 
 81 unit tests cover the detectors, the camera timing, the display and the updater.
 
