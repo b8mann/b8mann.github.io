@@ -49,12 +49,12 @@
 .turn-map .back { background: #e6ebee; }
 
 .turn-sun .disc, .turn-sun .rim { inset: 0 auto auto 0; border-radius: 50%; overflow: hidden; }
-.turn-sun .disc { background: #ffb07a; }
+.turn-sun .disc { background: #ffb3cf; }
 .turn-sun .pale { position: absolute; inset: 0; background: #e2ebff; will-change: opacity; }
 .turn-sun .rim > .view { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; will-change: transform; }
-.turn-sun .glow { border-radius: 50%; inset: auto; left: 0; top: 0; width: 400px; height: 400px; margin: -200px; background: radial-gradient(closest-side, rgb(255 190 140 / 0.9), rgb(255 150 90 / 0)); }
+.turn-sun .glow { border-radius: 50%; inset: auto; left: 0; top: 0; width: 400px; height: 400px; margin: -200px; background: radial-gradient(closest-side, rgb(255 190 214 / 0.9), rgb(255 140 185 / 0)); }
 .turn-sun .gap { border-radius: 50%; inset: auto; background: radial-gradient(closest-side, #5a88f4 58%, rgb(90 136 244 / 0)); }
-.turn-sun .warm { background: linear-gradient(#2b2f9e, #ff8a4c); }
+.turn-sun .warm { background: linear-gradient(#3a2f9e, #ff8fbb); }
 
 .turn-page .leaf, .turn-page .view { position: absolute; inset: 0 auto auto 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
 

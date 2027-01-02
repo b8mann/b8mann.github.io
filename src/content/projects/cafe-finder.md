@@ -1,6 +1,6 @@
 ---
 name: Cafe Finder
-order: 2
+order: 3
 sign: orange
 icon: coffee
 headline: Forty saved cafes and no idea where to eat?

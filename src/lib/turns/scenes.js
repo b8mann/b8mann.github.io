@@ -147,17 +147,17 @@ function dunes(el, { W, H, from, to, fromH, toH }) {
   } };
 }
 
-/** JediFy to Cafe Finder: the nearer sun warms and swells until it is the tablecloth. */
+/** JediFy to Lookahead Reader: the nearer sun turns pink and swells until it is the marbled paper. */
 function sun(el, { W, H, to, toH }) {
-  const gap = add(el, 'gap'), warm = add(el, 'warm'), glow = add(el, 'glow'), disc = add(el, 'disc'), rim = add(el, 'rim'), cloth = ground(rim, to, toH);
+  const gap = add(el, 'gap'), warm = add(el, 'warm'), glow = add(el, 'glow'), disc = add(el, 'disc'), rim = add(el, 'rim'), paper = ground(rim, to, toH);
   const d = desert(W, H), x0 = d.x(330), y0 = d.y(745), r0 = 50 * d.s, far = Math.hypot(W, H) / 2 + 40;
   const mid = Math.min(W, H) * 0.24, g = r0 * 1.9;
   // Sky where the sun was, down to the dune.
   gap.style.cssText = `left:${x0 - g}px;top:${y0 - g}px;width:${g * 2}px;height:${g * 2}px;clip-path:inset(0 0 ${y0 + g - d.y(duneAt(0, 330 / 1920)) - 1}px 0)`;
-  // Full-size circles, scaled down. The cloth is scaled back up by as much, so it stays put while its edge grows.
+  // Full-size circles, scaled down. The paper is scaled back up by as much, so it stays put while its edge grows.
   const pale = add(disc, 'pale');
   for (const c of [disc, rim]) c.style.cssText = `width:${far * 2}px;height:${far * 2}px`;
-  cloth.style.cssText = `width:${W}px;height:${H}px`;
+  paper.style.cssText = `width:${W}px;height:${H}px`;
   return { draw(p) {
     const lift = span(p, 0.04, 0.62), x = mix(x0, W / 2, lift), y = mix(y0, H / 2, lift);
     const r = mix(mix(r0, mid, span(p, 0.02, 0.48)), far, part(p, 0.36, 1) ** 2.1);
@@ -167,7 +167,7 @@ function sun(el, { W, H, to, toH }) {
     pale.style.opacity = 1 - span(p, 0.02, 0.32);
     disc.style.transform = place(r);
     rim.style.transform = place(inner);
-    cloth.style.transform = `translate3d(${far - x * up}px,${far - y * up}px,0) scale(${up})`;
+    paper.style.transform = `translate3d(${far - x * up}px,${far - y * up}px,0) scale(${up})`;
     rim.style.opacity = span(p, 0.24, 0.5);
     glow.style.transform = `translate(${x}px,${y}px) scale(${(r * 2.1) / 200})`;
     glow.style.opacity = span(p, 0.02, 0.3) * 0.8;
@@ -175,7 +175,7 @@ function sun(el, { W, H, to, toH }) {
   } };
 }
 
-/** Cafe Finder to Lookahead Reader: the tablecloth turns over like the page of a book. */
+/** Lookahead Reader to Cafe Finder: the page turns, and the tablecloth is under it. */
 const OPENING = 'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters. ';
 function page(el, { W, H, to, toH }) {
   // The next sign shows through a window whose left side is the fold. The window moves and its picture moves back, so neither is painted again.
@@ -203,7 +203,7 @@ function page(el, { W, H, to, toH }) {
     // Work along the fold: u points to the right of it, towards the new page.
     g.save(); g.translate(x, H / 2); g.rotate(lean);
     const wide = W * 0.16, shade = g.createLinearGradient(0, 0, wide, 0);
-    shade.addColorStop(0, 'rgb(70 10 40 / 0.42)'); shade.addColorStop(0.35, 'rgb(70 10 40 / 0.14)'); shade.addColorStop(1, 'rgb(70 10 40 / 0)');
+    shade.addColorStop(0, 'rgb(90 35 5 / 0.42)'); shade.addColorStop(0.35, 'rgb(90 35 5 / 0.14)'); shade.addColorStop(1, 'rgb(90 35 5 / 0)');
     g.globalAlpha = 1 - span(p, 0.8, 1); g.fillStyle = shade; g.fillRect(0, -reach, wide, reach * 2);
     g.restore();
     // The turned part is the page's right side, mirrored in the fold. Mirrored twice, its print reads the right way round.
@@ -218,7 +218,7 @@ function page(el, { W, H, to, toH }) {
       const from = q.at(-3), end = q.at(-2), deep = small ? 26 : 46;
       g.save(); g.translate(from.x, from.y); g.rotate(Math.atan2(end.y - from.y, end.x - from.x) - Math.PI / 2);
       const shadow = g.createLinearGradient(-deep, 0, 0, 0);
-      shadow.addColorStop(0, 'rgb(60 25 5 / 0)'); shadow.addColorStop(0.6, 'rgb(60 25 5 / 0.12)'); shadow.addColorStop(1, 'rgb(60 25 5 / 0.4)');
+      shadow.addColorStop(0, 'rgb(80 15 45 / 0)'); shadow.addColorStop(0.6, 'rgb(80 15 45 / 0.12)'); shadow.addColorStop(1, 'rgb(80 15 45 / 0.4)');
       g.fillStyle = shadow; g.fillRect(-deep, 0, deep + 1, Math.hypot(end.x - from.x, end.y - from.y)); g.restore();
       g.save(); g.clip();
       g.setTransform(base.multiply(turned).multiply(new DOMMatrix([-1, 0, 0, 1, W, 0])));
@@ -233,7 +233,7 @@ function page(el, { W, H, to, toH }) {
   } };
 }
 
-/** Lookahead Reader to Game Solvers: a crossword is filled in across the page, word by word. */
+/** Cafe Finder to Game Solvers: a crossword is filled in across the page, word by word. */
 const squares = photo('/textures/squared.webp');
 function crossword(el, { W, H, to, toH }) {
   // Finished squares and letters stay on their own sheets; only the squares being written are drawn each frame.
