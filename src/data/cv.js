@@ -1,12 +1,12 @@
 // The CV, word for word as in public/Pratik-Shah-CV.pdf. When the PDF changes, change this too, then update `pdf` below: the tests compare them.
-export const pdf = 'fba3dbd716b68ebf89204ee2537f6302aae1a6ff4ededcb17fe5c03d58c8e848';
+export const pdf = '0ac9b4980fc81810a4656dff9cb590edbf29edb7d57d5d177d7f3b2fd50744cf';
 
 export const summary =
   'Master of Computing student at NUS specializing in ML and AI, with three years of software development in enterprise Java, .NET and Python for banking and government clients. Experienced in designing scalable RESTful APIs and implementing robust data processing solutions, with a proven track record of enhancing system performance and aligning technical solutions with business objectives.';
 
 export const skills = [
   ['Programming languages', 'Python, Java, C#, SQL, C++'],
-  ['Machine learning and data', 'TensorFlow/Keras, Scikit-learn, Matplotlib, Seaborn, LLM APIs'],
+  ['Machine learning and data', 'PyTorch, TensorFlow/Keras, Scikit-learn, Matplotlib, Seaborn, LLM APIs'],
   ['Frameworks and tools', 'Spring Boot, .NET Core, EF Core, RESTful APIs, Kafka, Postman'],
   ['Databases', 'MSSQL, Oracle, Postgres'],
   ['Cloud and DevOps', 'Azure (Application Insights, Log Analytics), Azure DevOps, Docker, Kubernetes, Git'],
@@ -67,6 +67,40 @@ export const experience = [
 
 export const projects = [
   {
+    name: 'JediFy',
+    link: '/projects/jedify/',
+    stack: 'Kotlin, PyTorch, CameraX, MediaPipe, JUnit',
+    when: 'Prototype',
+    points: [
+      'Android app that lets motorcyclists change songs with a hand gesture, running real-time computer vision entirely on the phone.',
+      'A compact convolutional neural network (14,131 parameters, three copies averaged) recognizes swipes, trained in PyTorch on augmented ride footage. On unseen rides it caught 29 of 32 swipes, with 2 false skips.',
+      'It reads frame differences instead of looking for a hand, after a pre-trained hand model found one in only 19 of 3,898 frames of a gloved ride. Runs in plain Kotlin, tested to match PyTorch.',
+    ],
+  },
+  {
+    name: 'Lookahead Reader',
+    link: '/projects/lookahead-reader/',
+    stack: 'Kotlin, Ettin-150M, Kokoro-82M, sherpa-onnx, Readium',
+    when: 'Prototype',
+    points: [
+      'Android e-book reader that reads aloud, works out who is speaking and gives each character their own voice, with a language model and a speech model running entirely on the phone.',
+      'Speaker attribution uses a 150M-parameter transformer fine-tuned on labelled novel dialogue and quantized to 8 bits for the phone. On 589 held-out lines, the full-size model named 60% of speakers correctly and 10% wrongly, leaving unsure lines to the narrator.',
+      'Two custom voices were made by fine-tuning a text-to-speech model on 25 hours of openly licensed recordings. Blending one voice’s rhythm with the base model’s cut its stretched words from 15% to 5%.',
+      'Generating speech ahead of playback cut the gaps between sentences from over 1.1 s to at most 0.07 s in a 31-minute test.',
+    ],
+  },
+  {
+    name: 'Cafe Finder',
+    link: '/projects/cafe-finder/',
+    stack: 'JavaScript, Firebase, Firestore, MapLibre GL, Cloudflare Pages',
+    when: 'Live',
+    points: [
+      'Web app that parses unstructured notes, chat exports and spreadsheets into a shared map of saved places, then ranks what is open by distance.',
+      'Built real-time multi-user sync on Firestore with Google sign-in and role-based access (editor or viewer) enforced by database security rules.',
+      'Integrated the Google Places API with shared usage quotas and automatic fallback to OpenStreetMap search, keeping the app within free tiers.',
+    ],
+  },
+  {
     name: 'Daily Game Solvers',
     link: 'https://b8mann.github.io/daily-game-solvers/',
     stack: 'Python, JavaScript, LLM API, structured outputs',
@@ -85,28 +119,6 @@ export const projects = [
     points: [
       'Emulated the HBT experiment and statistical distributions of different sources of light using Monte Carlo methods, visualizing data using Matplotlib and Seaborn packages.',
       'Constructed and optimized a Bidirectional Recurrent Neural Network for photon identification on a single feature binary time series with Keras achieving more than 95% accuracy.',
-    ],
-  },
-  {
-    name: 'JediFy',
-    link: '/projects/jedify/',
-    stack: 'Kotlin, Android, CameraX, MediaPipe, OAuth, JUnit',
-    when: 'Prototype',
-    points: [
-      'Android app that lets motorcyclists change songs with a hand gesture. Runs real-time computer vision on-device, tracking 21 hand landmarks at up to 30 fps with MediaPipe’s pre-trained model.',
-      'Designed gesture classifiers on the landmark data using geometric pose rules, velocity-based swipe detection and per-user calibration. The app’s core logic is covered by 67 unit tests.',
-      'Built an event-driven foreground service that opens the camera only in short windows, triggered by track changes and the proximity sensor, plus resumable uploads of training clips.',
-    ],
-  },
-  {
-    name: 'Cafe Finder',
-    link: '/projects/cafe-finder/',
-    stack: 'JavaScript, Firebase, Firestore, MapLibre GL, Cloudflare Pages',
-    when: 'Live',
-    points: [
-      'Web app that parses unstructured notes, chat exports and spreadsheets into a shared map of saved places, then ranks what is open by distance.',
-      'Built real-time multi-user sync on Firestore with Google sign-in and role-based access (editor or viewer) enforced by database security rules.',
-      'Integrated the Google Places API with shared usage quotas and automatic fallback to OpenStreetMap search, keeping the app within free tiers.',
     ],
   },
 ];
